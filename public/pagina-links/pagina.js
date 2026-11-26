@@ -532,8 +532,11 @@
     return;
   }
 
-  // links.overso.co/<slug>. "?p=slug" serve para testar fora do domínio.
-  var slug = (params.get("p") || location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
+  // links.overso.co/<slug> ou, enquanto o subdomínio não existe,
+  // portal.overso.co/l/<slug>. "?p=slug" serve para testar fora do domínio.
+  var partes = location.pathname.split("/").filter(Boolean);
+  if (partes[0] === "l") partes.shift();
+  var slug = (params.get("p") || partes[0] || "").toLowerCase();
   if (!/^[a-z0-9-]{3,40}$/.test(slug) || !config || !config.url || !config.chave) {
     naoEncontrada();
     return;

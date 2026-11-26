@@ -22,6 +22,14 @@
   # escolhe os dados. Fica fora do painel e não pede login.
   RewriteRule ^relatorio/[a-z0-9-]+/?$ relatorio/index.html [L]
 
+  # Página de links do cliente (módulo Links), enquanto links.overso.co não
+  # existe: portal.overso.co/l/<slug>. A página é a mesma para todos e o
+  # pagina.js lê o slug do endereço. Fica fora do painel e não pede login.
+  # Os arquivos dela são pedidos como /l/pagina.css etc. (caminho relativo).
+  RewriteRule ^l/([a-zA-Z0-9-]+)/$ /l/$1 [R=301,L]
+  RewriteRule ^l/(pagina\.css|pagina\.js|config\.js)$ pagina-links/$1 [L]
+  RewriteRule ^l/[a-zA-Z0-9-]+$ pagina-links/index.html [L]
+
   # Todo o resto é rota do painel: entrega o index.html e o router resolve.
   RewriteRule ^ index.html [L]
 </IfModule>
@@ -36,7 +44,7 @@
   # index.html não pode ser cacheado, senão o deploy novo não aparece pro
   # usuário. overso-lead-wp.js também não: as LPs dos clientes apontam pra
   # esse endereço fixo e precisam receber as correções.
-  <FilesMatch "^(index\.html|overso-lead-wp\.js)$">
+  <FilesMatch "^(index\.html|overso-lead-wp\.js|pagina\.js|pagina\.css|config\.js)$">
     # O mod_expires da hospedagem roda DEPOIS do mod_headers e reescreve o
     # max-age (o tracker vinha com 4h de cache). Desligado aqui, o Header
     # abaixo é o que vale.

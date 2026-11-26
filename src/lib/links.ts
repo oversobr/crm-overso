@@ -9,8 +9,13 @@ import { getSupabaseBrowserClient } from "./supabase/client";
    mudou um campo aqui, mude lá também.
    ═══════════════════════════════════════════════════════════════════ */
 
-/** Endereço público das páginas. */
-export const DOMINIO_LINKS = "links.overso.co";
+/**
+ * Endereço público das páginas. Por enquanto dentro do próprio portal:
+ * portal.overso.co/l/<slug> (regra em deploy/.htaccess). Quando o subdomínio
+ * existir, troque para "links.overso.co" e rode o Deploy Links: o editor, o
+ * "Copiar link" e o QR Code acompanham sozinhos.
+ */
+export const DOMINIO_LINKS = "portal.overso.co/l";
 export const urlPublica = (slug: string) => `https://${DOMINIO_LINKS}/${slug}`;
 
 export type EstiloBotao = "cheio" | "contorno" | "sombra" | "vidro";
