@@ -63,6 +63,34 @@ export function useTelaCarregando(chave: unknown): boolean {
   return carregando;
 }
 
+/** O que conta como card no portal (os formatos que as telas usam). */
+const SELETOR_CARD = "section, .rounded-\\[20px\\], .rounded-\\[18px\\], .rounded-2xl, .card-clicavel";
+/** Até quantos cards entram um depois do outro; dali em diante, junto com o último. */
+const CASCATA_MAX = 14;
+
+/**
+ * Entrada dos cards quando a tela aparece (o spinner saiu): sobem e surgem
+ * em cascata, um 45ms depois do outro (CSS .card-entrando, em styles.css).
+ * Card dentro de card entra junto com o de fora. A classe sai quando a
+ * animação acaba, para não atrapalhar o hover dos cards.
+ */
+export function animarEntradaDosCards(raiz: HTMLElement | null): () => void {
+  if (!raiz) return () => {};
+  const todos = Array.from(raiz.querySelectorAll<HTMLElement>(SELETOR_CARD));
+  const cards = todos.filter((el) => !el.parentElement?.closest(SELETOR_CARD) || !raiz.contains(el.parentElement.closest(SELETOR_CARD)));
+  cards.forEach((el, i) => {
+    el.style.setProperty("--entrada-i", String(Math.min(i, CASCATA_MAX)));
+    el.classList.add("card-entrando");
+  });
+  const t = setTimeout(() => {
+    cards.forEach((el) => {
+      el.classList.remove("card-entrando");
+      el.style.removeProperty("--entrada-i");
+    });
+  }, CASCATA_MAX * 45 + 450 + 150);
+  return () => clearTimeout(t);
+}
+
 /** Só o spinner, no meio da área, sobre o fundo liso do portal (nada aparece por baixo). */
 export function TelaCarregando({ fixo = false }: { fixo?: boolean }) {
   return (

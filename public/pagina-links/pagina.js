@@ -18,6 +18,17 @@
 (function () {
   "use strict";
 
+  // Versão desta página (o ?v= do pagina.js, trocado a cada deploy): vai
+  // também no editar.js, para ele nunca vir de um cache antigo.
+  var VERSAO = (function () {
+    try {
+      var s = document.currentScript && document.currentScript.src;
+      return s ? new URL(s).searchParams.get("v") || "" : "";
+    } catch (e) {
+      return "";
+    }
+  })();
+
   var ICONES = {
       "instagram": "M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z",
       "whatsapp": "M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-40,24a8,8,0,0,0-4.42-7.16l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88A40,40,0,0,0,192,152Z",
@@ -943,7 +954,7 @@
     if (editar) {
       document.documentElement.classList.add("modo-edicao");
       var ferramentas = document.createElement("script");
-      ferramentas.src = "./editar.js";
+      ferramentas.src = "./editar.js" + (VERSAO ? "?v=" + encodeURIComponent(VERSAO) : "");
       document.head.appendChild(ferramentas);
     }
     // O editor do portal é a única origem aceita: mesma origem desta página.

@@ -49,7 +49,11 @@ jobs:
       # subdomínio links.overso.co existir. Estática como o relatório: a URL e
       # a anon key do Supabase (públicas) entram no config.js dela.
       - name: Configurar página de links
-        run: node -e "require('fs').writeFileSync('dist/client/pagina-links/config.js','window.LINKS_CONFIG='+JSON.stringify({url:process.env.VITE_SUPABASE_URL,chave:process.env.VITE_SUPABASE_ANON_KEY})+';\\n')"
+        run: |
+          node -e "require('fs').writeFileSync('dist/client/pagina-links/config.js','window.LINKS_CONFIG='+JSON.stringify({url:process.env.VITE_SUPABASE_URL,chave:process.env.VITE_SUPABASE_ANON_KEY})+';\\n')"
+          # Versão nos endereços do CSS/JS da página: o cache de 4h do
+          # Cloudflare/navegador nunca segura a versão antiga depois do deploy.
+          sed -i "s/__VERSAO__/${GITHUB_SHA::8}/g" dist/client/pagina-links/index.html
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}

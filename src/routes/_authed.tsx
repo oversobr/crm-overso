@@ -1,8 +1,8 @@
 import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { TelaCarregando, useTelaCarregando } from "@/components/ds/carregando";
+import { animarEntradaDosCards, TelaCarregando, useTelaCarregando } from "@/components/ds/carregando";
 import { PainelProvider, usePainel } from "@/components/painel";
 import { ShellCtx } from "@/components/shell/contexto";
 import { LogoOverso } from "@/components/logo";
@@ -112,6 +112,9 @@ function AreaDoCliente() {
   // ao abrir o portal, ao mudar de tela e ao trocar de cliente.
   const caminho = useRouterState({ select: (s) => s.location.pathname });
   const carregando = useTelaCarregando(`${caminho}|${trocas}`);
+  const conteudo = useRef<HTMLDivElement>(null);
+  // O spinner saiu: os cards entram em cascata (antes de pintar, sem piscar).
+  useLayoutEffect(() => (carregando ? undefined : animarEntradaDosCards(conteudo.current)), [carregando]);
 
   // A tela nova começa do topo — rolada no meio parecia continuação da antiga.
   useEffect(() => {
@@ -133,7 +136,7 @@ function AreaDoCliente() {
       {/* Botão Atualizar: uma barra corre no topo da janela e os dados pulsam
           desfocados (styles.css) até a resposta chegar. */}
       {atualizando && <span aria-hidden className="barra-atualizando" />}
-      <div key={trocas} style={carregando ? { visibility: "hidden" } : undefined} aria-hidden={carregando || undefined}>
+      <div ref={conteudo} key={trocas} style={carregando ? { visibility: "hidden" } : undefined} aria-hidden={carregando || undefined}>
         <Outlet />
       </div>
     </main>
@@ -146,9 +149,11 @@ function AreaDoCliente() {
 function EscondeAteCarregar({ children }: { children: ReactNode }) {
   const caminho = useRouterState({ select: (s) => s.location.pathname });
   const carregando = useTelaCarregando(caminho);
+  const conteudo = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => (carregando ? undefined : animarEntradaDosCards(conteudo.current)), [carregando]);
   return (
     <>
-      <div style={carregando ? { visibility: "hidden" } : undefined} aria-hidden={carregando || undefined}>
+      <div ref={conteudo} style={carregando ? { visibility: "hidden" } : undefined} aria-hidden={carregando || undefined}>
         {children}
       </div>
       {carregando && <TelaCarregando fixo />}

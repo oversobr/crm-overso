@@ -747,6 +747,20 @@ body {
   to { opacity: 1; transform: none; }
 }
 .modal-backdrop { animation: overso-fade 0.26s var(--ease-suave); }
+
+/* Entrada dos cards quando o spinner sai (components/ds/carregando.tsx):
+   sobem 14px e surgem, em cascata pelo --entrada-i. */
+@keyframes overso-card-entrada {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.card-entrando {
+  animation: overso-card-entrada 0.45s var(--ease-gaveta) both;
+  animation-delay: calc(var(--entrada-i, 0) * 45ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-entrando { animation: none; }
+}
 .modal-panel { animation: overso-modal-in 0.34s var(--ease-gaveta); }
 
 /* Cortina da troca de cliente (CortinaDeTroca em routes/_authed.tsx).

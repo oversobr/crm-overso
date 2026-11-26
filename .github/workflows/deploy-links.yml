@@ -47,6 +47,8 @@ jobs:
           mkdir -p saida
           cp public/pagina-links/index.html public/pagina-links/pagina.css public/pagina-links/pagina.js saida/
           cp deploy/links.htaccess saida/.htaccess
+          # Versão nos endereços do CSS/JS: o cache nunca segura a versão antiga.
+          sed -i "s/__VERSAO__/${GITHUB_SHA::8}/g" saida/index.html
           # JSON.stringify via node: aspas ou barras no valor não quebram o JS.
           node -e 'const c={url:process.env.SUPABASE_URL,chave:process.env.SUPABASE_ANON_KEY}; if(!c.url||!c.chave){console.error("faltam os secrets VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY");process.exit(1)} require("fs").writeFileSync("saida/config.js","window.LINKS_CONFIG = "+JSON.stringify(c)+";\n")'
           ls -la saida

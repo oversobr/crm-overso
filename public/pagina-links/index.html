@@ -10,11 +10,13 @@
     <meta property="og:title" content="Links" />
     <meta property="og:description" content="Todos os links num lugar só." />
     <link rel="preconnect" href="https://fxtnhtpwqoacpuuvhgyv.supabase.co" crossorigin />
-    <link rel="stylesheet" href="./pagina.css" />
+    <!-- ?v=__VERSAO__ vira o commit no deploy: arquivo novo a cada versão, e o
+         cache do navegador/Cloudflare (4h) nunca segura a versão antiga. -->
+    <link rel="stylesheet" href="./pagina.css?v=__VERSAO__" />
     <!-- Endereço e chave pública do Supabase. Gerado no deploy (deploy-links.yml);
          na prévia do portal não existe e não faz falta: os dados vêm por mensagem. -->
-    <script src="./config.js"></script>
-    <script src="./pagina.js" defer></script>
+    <script src="./config.js?v=__VERSAO__"></script>
+    <script src="./pagina.js?v=__VERSAO__" defer></script>
   </head>
   <body>
     <main id="raiz" class="pagina carregando" aria-busy="true">
