@@ -68,52 +68,40 @@ body {
   align-items: center;
 }
 
-/* ── Topo: compartilhar ────────────────────────────────────────── */
-.compartilhar {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--texto);
-  background: color-mix(in srgb, var(--texto) 12%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: transform 150ms ease-out;
-}
-.compartilhar:active {
-  transform: scale(0.94);
-}
-.compartilhar svg {
-  width: 18px;
-  height: 18px;
-}
-
 /* ── Perfil ────────────────────────────────────────────────────── */
 .avatar {
-  width: 96px;
-  height: 96px;
+  width: 128px;
+  height: 128px;
   border-radius: 999px;
   object-fit: cover;
   display: block;
   background: color-mix(in srgb, var(--texto) 10%, transparent);
 }
+/* Foto + selo de verificado (canto inferior direito, como nos perfis). */
+.avatar-caixa {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+.selo-verificado {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
 .avatar-letra {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 38px;
+  font-size: 50px;
   font-weight: 700;
 }
 
 .nome {
-  margin: 16px 0 0;
+  margin: 18px 0 0;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.25;
@@ -122,10 +110,10 @@ body {
 }
 
 .bio {
-  margin: 8px 0 0;
-  max-width: 460px;
-  font-size: 15px;
-  line-height: 1.45;
+  margin: 10px 0 0;
+  max-width: 480px;
+  font-size: 17px;
+  line-height: 1.5;
   text-align: center;
   color: var(--texto-suave);
   white-space: pre-line;
@@ -161,46 +149,72 @@ body {
   height: 28px;
 }
 
-/* ── Lista ─────────────────────────────────────────────────────── */
+/* ── Blocos: perfil, lista e fim ──────────────────────────────── */
+.perfil,
+.fim {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Mosaico ─────────────────────────────────────────────────────
+   Cada card ocupa um pedaço da grade (o pagina.js põe grid-column e
+   grid-row). Celular: 2 colunas, linhas de 64px. O tamanho chega em
+   data-t: p 1×1 · l 2×1 · a 1×2 · g 2×2 · b botão · t título. */
 .lista {
+  --vao: 12px;
   width: 100%;
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 64px;
+  gap: var(--vao);
+}
+.lista > li {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
 }
 
+/* Título de seção: linha inteira, texto embaixo. */
+.lista > li[data-t="t"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+}
 .secao {
-  margin: 12px 0 -2px;
+  margin: 0;
+  padding-bottom: 2px;
   font-size: 15px;
   font-weight: 700;
-  text-align: center;
   overflow-wrap: anywhere;
 }
-.lista > li:first-child > .secao {
-  margin-top: 0;
-}
 
+/* Card (todos os tamanhos): ícone em cima, título e destino embaixo. */
 .botao {
   position: relative;
   width: 100%;
-  min-height: 58px;
-  padding: 10px 62px;
+  height: 100%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--raio);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: min(var(--raio), 24px);
   border: 2px solid var(--btn-borda);
   background: var(--btn-fundo);
   color: var(--btn-texto);
   box-shadow: var(--btn-sombra);
   font: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
   line-height: 1.3;
-  text-align: center;
+  text-align: left;
   text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -208,75 +222,258 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 .botao:hover {
-  transform: scale(1.015);
+  transform: translateY(-2px);
   filter: brightness(1.03);
 }
 .botao:active {
   transform: scale(0.985);
 }
 .botao:focus-visible,
-.redes a:focus-visible,
-.compartilhar:focus-visible {
+.redes a:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--texto) 60%, transparent);
   outline-offset: 3px;
 }
-
-/* Botão com imagem grande: card com a imagem em cima e o texto embaixo. */
-.botao.card {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 0;
-  overflow: hidden;
-}
-.botao.card .capa {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: color-mix(in srgb, var(--btn-texto) 8%, transparent);
-}
-.botao.card .rotulo {
-  padding: 14px 16px;
-}
-/* No formato pílula, o card não pode virar uma cápsula: os cantos ficam suaves. */
-.pagina[data-raio="redondo"] .botao.card {
-  border-radius: 22px;
-}
-
-/* Estilo vidro: o desfoque atrás do botão. Só aqui, porque é caro. */
+/* Estilo vidro: o desfoque atrás do card. Só aqui, porque é caro. */
 .pagina[data-estilo="vidro"] .botao {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
-/* Emoji ou miniatura à esquerda, sem empurrar o texto do centro. */
-.botao .icone {
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+.rotulo {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-weight: 600;
+}
+.dominio {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+.icone {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  font-size: 24px;
+  line-height: 1;
+}
+.icone > img,
+.icone > .mapa-estatico {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.icone.favicon {
+  padding: 6px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Mídia (imagem, mapa, capa do vídeo): só nos cards grandes. */
+.botao .midia {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--btn-texto) 8%, transparent);
+}
+.midia > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.midia-video .play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.72)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E")
+    center / 24px no-repeat;
+}
+
+/* REGRA: card que mostra a imagem grande (2×2, 1×2, 2×1 e o mapa no 1×1)
+   não tem borda: a imagem vai até a beirada. Vale em qualquer tema. */
+.lista > li[data-t="g"].com-midia .botao,
+.lista > li[data-t="a"].com-midia .botao,
+.lista > li[data-t="l"].com-midia .botao,
+.lista > li[data-t="p"].tipo-mapa.com-midia .botao {
+  border: 0;
+  /* Sem fio branco na beirada da imagem. Com só border-radius, o fundo do
+     card e a imagem são recortados cada um por si, e na curva suavizada o
+     fundo branco aparece por baixo (background bleed). clip-path recorta
+     os dois juntos, de uma vez. */
+  clip-path: inset(0 round min(var(--raio), 24px));
+  box-shadow: none;
+}
+/* O clip-path cortaria a sombra do card: nesses cards ela vai para fora. */
+.lista > li[data-t="g"].com-midia,
+.lista > li[data-t="a"].com-midia,
+.lista > li[data-t="l"].com-midia,
+.lista > li[data-t="p"].tipo-mapa.com-midia {
+  border-radius: min(var(--raio), 24px);
+  box-shadow: var(--btn-sombra);
+}
+
+/* Com mídia, nos tamanhos grandes: a mídia ocupa o card e o texto fica embaixo. */
+.lista > li[data-t="g"].com-midia .botao,
+.lista > li[data-t="a"].com-midia .botao {
+  padding: 0;
+  gap: 0;
+}
+.lista > li[data-t="g"].com-midia .midia,
+.lista > li[data-t="a"].com-midia .midia {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+.lista > li[data-t="g"].com-midia .icone,
+.lista > li[data-t="a"].com-midia .icone {
+  display: none;
+}
+.lista > li[data-t="g"].com-midia .texto,
+.lista > li[data-t="a"].com-midia .texto {
+  width: 100%;
+  padding: 12px 16px 14px;
+}
+.lista > li[data-t="g"].com-midia .rotulo,
+.lista > li[data-t="a"].com-midia .rotulo {
+  -webkit-line-clamp: 2;
+}
+
+/* 2×1 com mídia: ícone e texto à esquerda, mídia na metade direita. */
+.lista > li[data-t="l"].com-midia .botao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46%;
+  grid-template-rows: auto 1fr;
+  padding: 0;
+  gap: 0;
+}
+.lista > li[data-t="l"].com-midia .icone {
+  margin: 16px 16px 0;
+}
+/* Miniatura no canto de cima e o texto lá embaixo: os dois respiram. */
+.lista > li[data-t="l"].com-midia .texto {
+  grid-column: 1;
+  align-self: end;
+  padding: 12px 16px 16px;
+}
+.lista > li[data-t="l"].com-midia .midia {
+  display: block;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  height: 100%;
+}
+.lista > li[data-t="l"].com-midia .rotulo {
+  -webkit-line-clamp: 2;
+}
+
+/* Mapa em card pequeno: o mapa preenche o card, texto numa faixa embaixo. */
+.lista > li[data-t="p"].tipo-mapa.com-midia .botao {
+  padding: 0;
+  justify-content: flex-end;
+}
+.lista > li[data-t="p"].tipo-mapa.com-midia .midia {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.lista > li[data-t="p"].tipo-mapa.com-midia .icone {
+  display: none;
+}
+.lista > li[data-t="p"].tipo-mapa.com-midia .texto {
+  position: relative;
+  width: 100%;
+  padding: 8px 12px 10px;
+  background: var(--btn-fundo);
+}
+.lista > li[data-t="p"].tipo-mapa.com-midia .rotulo {
+  -webkit-line-clamp: 1;
+}
+
+/* Card grande sem mídia: título maior. */
+.lista > li[data-t="g"]:not(.com-midia) .rotulo {
+  font-size: 18px;
+}
+
+/* ── Botão (linha inteira): o visual de sempre do celular ─────────── */
+.lista > li[data-t="b"] .botao {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 56px;
+  border-radius: var(--raio);
+  font-size: 15px;
+  text-align: center;
+}
+.lista > li[data-t="b"] .rotulo {
+  -webkit-line-clamp: 2;
+}
+.lista > li[data-t="b"] .dominio,
+.lista > li[data-t="b"] .icone.favicon {
+  display: none;
+}
+/* Emoji à esquerda, sem empurrar o texto do centro. */
+.lista > li[data-t="b"].ic-emoji .icone {
   position: absolute;
   left: 8px;
   top: 50%;
   transform: translateY(-50%);
   width: 42px;
   height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  line-height: 1;
-  border-radius: calc(var(--raio) * 0.7);
-  overflow: hidden;
 }
-.botao .icone img {
+/* Miniatura: quase encostada na borda, texto alinhado à esquerda depois dela. */
+.lista > li[data-t="b"].ic-imagem .botao {
+  justify-content: flex-start;
+  gap: 18px;
+  padding: 6px 18px 6px 6px;
+  text-align: left;
+}
+.lista > li[data-t="b"].ic-imagem .icone {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: max(4px, calc(min(var(--raio), 999px) - 6px));
+}
+.lista > li[data-t="b"].ic-imagem .icone .mapa-pino {
+  width: 22px;
+  height: 22px;
+}
+
+/* Vídeo tocando no lugar do card. */
+.video-aberto {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: min(var(--raio), 24px);
+  background: #000;
+}
+.video-aberto iframe {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-}
-/* Miniatura de imagem: quase encostada na borda do botão (4px de folga),
-   com o canto acompanhando o do botão. O emoji segue na caixa de 42px. */
-.botao .icone.com-imagem {
-  left: 4px;
-  width: 48px;
-  height: 48px;
-  border-radius: max(4px, calc(var(--raio) - 4px));
+  border: 0;
 }
 
 /* ── Destaques ─────────────────────────────────────────────────── */
@@ -303,51 +500,218 @@ body {
   }
 }
 
-/* ── Vídeo do YouTube (carrega só ao tocar) ────────────────────── */
-.video {
+/* ── Prévia do mapa no botão de endereço ─────────────────────────── */
+.mapa-estatico {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--raio);
-  overflow: hidden;
-  background: #000;
-  box-shadow: var(--btn-sombra);
-}
-.video button {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  background: #000 center / cover no-repeat;
+  overflow: hidden;
+  background: #e8e4dc;
 }
-.video button::after {
-  content: "";
+.mapa-centro {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 68px;
-  height: 48px;
-  transform: translate(-50%, -50%);
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.72)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E")
-    center / 26px no-repeat;
+  width: 0;
+  height: 0;
 }
-.video iframe {
+.mapa-estatico .mapa-centro img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  object-fit: fill;
+}
+.mapa-pino {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -92%);
+  color: #e5383b;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.icone .mapa-pino {
+  width: 22px;
+  height: 22px;
+}
+.mapa-credito.mini {
+  right: 2px;
+  bottom: 2px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: 8px;
+  line-height: 1.4;
+}
+.mapa-credito {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #333;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.credito-mapa {
+  margin-top: 28px;
+  font-size: 11px;
+  color: var(--texto-suave);
+  text-decoration: none;
+  opacity: 0.7;
+}
+.credito-mapa + .rodape {
+  margin-top: 10px;
+}
+
+/* ── Janela do endereço (botão de mapa) ──────────────────────────
+   Fora do tema da página de propósito: fundo branco e texto escuro, como
+   um cartão do sistema, para o mapa ficar legível em qualquer tema. */
+.mapa-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(8, 12, 20, 0.6);
+  animation: ovl-fade 0.2s ease-out;
+}
+@media (min-width: 640px) {
+  .mapa-fundo {
+    align-items: center;
+  }
+}
+.mapa-caixa {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #ffffff;
+  color: #14181f;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: ovl-subir 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mapa-topo {
+  padding: 20px 22px 14px;
+  text-align: center;
+}
+.mapa-nome {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.mapa-endereco {
+  margin: 6px 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5b6472;
+}
+.mapa-endereco svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+.mapa-quadro {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 260px;
+  height: 52vh;
+  max-height: 460px;
+  margin: 0 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e8ebef;
+}
+.mapa-quadro iframe {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
 }
-.video-titulo {
-  margin: 8px 0 0;
+.mapa-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 16px;
+}
+.mapa-espaco {
+  flex: 1;
+}
+.mapa-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid #dfe3e8;
+  color: #14181f;
   font-size: 14px;
-  font-weight: 600;
-  text-align: center;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mapa-botao.principal {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+.mapa-botao svg {
+  width: 17px;
+  height: 17px;
+}
+.mapa-redondo {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #dfe3e8;
+  border-radius: 999px;
+  background: #fff;
+  color: #14181f;
+  cursor: pointer;
+}
+.mapa-redondo svg {
+  width: 18px;
+  height: 18px;
+}
+.mapa-botao:focus-visible,
+.mapa-redondo:focus-visible {
+  outline: 3px solid #1a66c2;
+  outline-offset: 2px;
+}
+@keyframes ovl-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ovl-subir {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapa-fundo,
+  .mapa-caixa {
+    animation: none;
+  }
 }
 
 /* ── Rodapé ────────────────────────────────────────────────────── */
@@ -359,6 +723,10 @@ body {
   color: var(--texto-suave);
   text-decoration: none;
   opacity: 0.85;
+}
+/* A cópia do perfil só aparece no computador. */
+.rodape-lado {
+  display: none;
 }
 .rodape:hover {
   opacity: 1;
@@ -422,8 +790,8 @@ body {
   animation: ovl-esq 1.4s ease-in-out infinite;
 }
 .esq-avatar {
-  width: 96px;
-  height: 96px;
+  width: 128px;
+  height: 128px;
   border-radius: 999px;
 }
 .esq-linha {
@@ -454,4 +822,203 @@ body {
   padding: 40px 16px;
   text-align: center;
   font-size: 15px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Computador: perfil fixo à esquerda e o mosaico de 4 colunas à direita,
+   com células quadradas (a linha é meia célula).
+   ═══════════════════════════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  .coluna {
+    --vao: 20px;
+    --perfil: clamp(240px, 24vw, 300px);
+    --entre: clamp(40px, 5vw, 72px);
+    --celula: clamp(120px, calc((min(100vw, 1240px) - 96px - var(--perfil) - var(--entre) - 3 * var(--vao)) / 4), 190px);
+    max-width: 1240px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 72px 48px 48px;
+    display: grid;
+    grid-template-columns: var(--perfil) auto;
+    grid-template-areas: "perfil lista";
+    column-gap: var(--entre);
+    align-items: start;
+    justify-content: center;
+    /* Com poucos cards, perfil e mosaico ficam no meio da altura da tela,
+       em vez de presos no topo com um vazio embaixo. Com muitos, a página
+       começa do topo e rola normalmente. */
+    align-content: safe center;
+  }
+
+  .perfil {
+    grid-area: perfil;
+    position: sticky;
+    top: 72px;
+    align-items: flex-start;
+  }
+  .avatar-caixa,
+  .avatar {
+    width: 160px;
+    height: 160px;
+  }
+  .selo-verificado {
+    width: 40px;
+    height: 40px;
+  }
+  .nome {
+    margin-top: 24px;
+    font-size: 32px;
+    line-height: 1.15;
+    text-align: left;
+  }
+  .bio {
+    margin-top: 12px;
+    font-size: 17px;
+    text-align: left;
+  }
+  .redes {
+    justify-content: flex-start;
+    margin-left: -10px;
+  }
+
+  /* No computador o "Feito pela OVERSO" é o que fica no perfil. */
+  .fim {
+    display: none;
+  }
+  .perfil .rodape-lado {
+    display: inline;
+    margin-top: 32px;
+  }
+
+  .lista {
+    --vao: 20px;
+    grid-area: lista;
+    margin: 0;
+    width: calc(4 * var(--celula) + 3 * var(--vao));
+    grid-template-columns: repeat(4, var(--celula));
+    grid-auto-rows: calc((var(--celula) - var(--vao)) / 2);
+  }
+  .lista > li[data-t="t"] {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .secao {
+    font-size: 18px;
+  }
+  .lista > li[data-t="b"] .botao {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+  .lista > li[data-t="b"].ic-imagem .botao {
+    padding: 8px 24px 8px 8px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Modo edição (dentro do editor do portal, ?editar=1): o editar.js
+   arrasta os cards e mostra a barra de tamanhos.
+   ═══════════════════════════════════════════════════════════════════ */
+.modo-edicao .lista > li {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.modo-edicao .botao,
+.modo-edicao .botao:hover {
+  transform: none;
+  cursor: inherit;
+  -webkit-user-drag: none;
+}
+.modo-edicao .lista img {
+  -webkit-user-drag: none;
+}
+.modo-edicao .botao[data-destaque] {
+  animation: none;
+}
+.modo-edicao .lista > li::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid transparent;
+  border-radius: 26px;
+  pointer-events: none;
+  transition: border-color 120ms ease-out;
+}
+.modo-edicao .lista > li:hover::after {
+  border-color: rgba(26, 102, 194, 0.45);
+}
+.modo-edicao .lista > li.selecionado::after {
+  border-color: #1a66c2;
+}
+.modo-edicao .lista > li.arrastando {
+  z-index: 30;
+  cursor: grabbing;
+}
+.modo-edicao .lista > li.arrastando .botao {
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.32);
+}
+.modo-edicao .lista > li.lugar {
+  border: 2px dashed rgba(26, 102, 194, 0.75);
+  border-radius: 20px;
+  background: rgba(26, 102, 194, 0.1);
+  pointer-events: none;
+}
+.modo-edicao .lista > li.lugar::after {
+  display: none;
+}
+.modo-edicao .lista > li.oculto .botao,
+.modo-edicao .lista > li.oculto .secao {
+  opacity: 0.4;
+}
+.selo-oculto {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #14181f;
+  color: #ffffff;
+  font: 700 11px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  pointer-events: none;
+}
+.ferramentas {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  z-index: 25;
+  display: none;
+  gap: 2px;
+  padding: 4px;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: #14181f;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+.modo-edicao .lista > li:hover .ferramentas,
+.modo-edicao .lista > li.selecionado .ferramentas {
+  display: flex;
+}
+.modo-edicao .lista > li.arrastando .ferramentas {
+  display: none;
+}
+.ferramentas button {
+  min-width: 38px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font: 700 11px system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.ferramentas button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.ferramentas button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #14181f;
 }

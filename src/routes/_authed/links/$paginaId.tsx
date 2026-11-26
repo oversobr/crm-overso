@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Navigate, useRouter } from "@tanstack/react-router";
-import { Check, Copy, ExternalLink, LoaderCircle, Smartphone, TriangleAlert, X } from "lucide-react";
+import { Check, Copy, ExternalLink, LoaderCircle, Pencil, Smartphone, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { Card, EmptyState } from "@/components/ds/card";
 import { Tabs } from "@/components/ds/controles";
 import { ConfigPagina, copiarLink } from "@/components/links/config-pagina";
 import { EditorAparencia } from "@/components/links/editor-aparencia";
-import { EditorLinks } from "@/components/links/editor-links";
+import { AdicionarItens, CartaoItem } from "@/components/links/editor-links";
+import { Montar } from "@/components/links/montar";
 import { EditorPerfil } from "@/components/links/editor-perfil";
 import { MetricasLinks } from "@/components/links/metricas-links";
 import { PreviaCelular } from "@/components/links/previa-celular";
@@ -17,7 +18,7 @@ import { ModuloDesativado } from "@/components/modulo";
 import { usePainel } from "@/components/painel";
 import { TopBar } from "@/components/shell/top-bar";
 import { useAcesso } from "@/lib/acesso";
-import type { ItemEntrada, ItemLink, PaginaEntrada, PaginaLinks } from "@/lib/links";
+import type { Dispositivo, ItemEntrada, ItemLink, Layout, PaginaEntrada, PaginaLinks } from "@/lib/links";
 import {
   criarItemLinks,
   dadosPublicos,
@@ -27,7 +28,6 @@ import {
   paginaLinksQuery,
   removerItemLinks,
   removerPaginaLinks,
-  reordenarItensLinks,
   salvarItemLinks,
   salvarPaginaLinks,
   urlPublica,
@@ -37,7 +37,8 @@ import { modulosDe } from "@/lib/types";
 
 export const Route = createFileRoute("/_authed/links/$paginaId")({ component: Editor });
 
-type Aba = "links" | "perfil" | "aparencia" | "metricas" | "config";
+// "montar" não é aba: é o editor de tela cheia, aberto pelo botão "Editar página".
+type Aba = "montar" | "perfil" | "aparencia" | "metricas" | "config";
 
 function Editor() {
   const { projeto } = usePainel();
@@ -122,7 +123,10 @@ function EditorCarregado({ inicial, itensIniciais }: { inicial: PaginaLinks; ite
   // banco recebe as mudanças em lote, alguns instantes depois.
   const [pagina, setPagina] = useState<PaginaLinks>(inicial);
   const [itens, setItens] = useState<ItemLink[]>(() => [...itensIniciais].sort((a, b) => a.ordem - b.ordem));
-  const [aba, setAba] = useState<Aba>("links");
+  // Entrar em Links abre as métricas; editar é pelo botão do topo.
+  const [aba, setAba] = useState<Aba>("metricas");
+  // Card clicado na tela de montar: o painel ao lado abre para editá-lo.
+  const [selecionado, setSelecionado] = useState<string | null>(null);
   const [previaAberta, setPreviaAberta] = useState(false);
 
   const filaPagina = useSalvarDepois<PaginaEntrada>(async (id, campos) => {
@@ -146,6 +150,16 @@ function EditorCarregado({ inicial, itensIniciais }: { inicial: PaginaLinks; ite
   );
 
   const dados = useMemo(() => dadosPublicos(pagina, itens), [pagina, itens]);
+  // A tela de montar mostra também os escondidos, para dar para arrumá-los.
+  const dadosMontar = useMemo(() => dadosPublicos(pagina, itens, true), [pagina, itens]);
+  const itemSelecionado = selecionado ? (itens.find((i) => i.id === selecionado) ?? null) : null;
+
+  function mudarLayout(disp: Dispositivo, arrumacao: NonNullable<Layout[Dispositivo]>) {
+    // Guarda só os cards que existem: apagado não deixa lixo na arrumação.
+    const ids = new Set(itens.map((i) => i.id));
+    const limpo = Object.fromEntries(Object.entries(arrumacao).filter(([id]) => ids.has(id)));
+    mudarPagina({ layout: { ...(pagina.layout ?? {}), [disp]: limpo } });
+  }
 
   function mudarPagina(campos: PaginaEntrada) {
     setPagina((p) => ({ ...p, ...campos }));
@@ -163,16 +177,10 @@ function EditorCarregado({ inicial, itensIniciais }: { inicial: PaginaLinks; ite
   }
 
   async function removerItem(id: string) {
+    if (selecionado === id) setSelecionado(null);
     filaItens.esquecer(id);
     await removerItemLinks(id);
     setItens((lista) => lista.filter((i) => i.id !== id));
-  }
-
-  function reordenar(lista: ItemLink[]) {
-    const renumerada = lista.map((i, n) => ({ ...i, ordem: n }));
-    const mudaram = renumerada.filter((i) => itens.find((x) => x.id === i.id)?.ordem !== i.ordem);
-    setItens(renumerada);
-    reordenarItensLinks(mudaram).catch((e: Error) => toast(e.message, "error"));
   }
 
   async function publicar(v: boolean) {
@@ -206,7 +214,88 @@ function EditorCarregado({ inicial, itensIniciais }: { inicial: PaginaLinks; ite
     void router.navigate({ to: "/links" });
   }
 
-  const comPrevia = aba !== "metricas";
+  const comPrevia = aba !== "metricas" && aba !== "montar";
+
+  const botoesDaPagina = (
+    <>
+      <button type="button" onClick={() => void copiarLink(pagina.slug)} className="btn btn-secundario btn-40" title={urlPublica(pagina.slug)}>
+        <Copy size={15} strokeWidth={1.9} aria-hidden />
+        <span className="hidden sm:inline">Copiar link</span>
+      </button>
+      {pagina.publicada ? (
+        <a href={urlPublica(pagina.slug)} target="_blank" rel="noreferrer" className="btn btn-secundario btn-40">
+          <ExternalLink size={15} strokeWidth={1.9} aria-hidden />
+          <span className="hidden sm:inline">Abrir</span>
+        </a>
+      ) : (
+        <button type="button" onClick={() => void publicar(true)} className="btn btn-primario btn-40">
+          Publicar
+        </button>
+      )}
+    </>
+  );
+
+  if (aba === "montar") {
+    return (
+      <Montar
+        dados={dadosMontar}
+        selecionado={selecionado}
+        onSelecionar={setSelecionado}
+        onLayout={mudarLayout}
+        onSair={() => {
+          setSelecionado(null);
+          setAba("metricas");
+        }}
+        titulo={pagina.titulo || pagina.slug}
+        selo={
+          <>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${pagina.publicada ? "bg-sucesso-fundo text-sucesso" : "bg-alerta-fundo text-alerta"}`}>
+              {pagina.publicada ? "No ar" : "Rascunho"}
+            </span>
+            <span className="truncate text-texto-3">
+              {DOMINIO_LINKS}/{pagina.slug}
+            </span>
+            <IndicadorSalvamento estado={estado} />
+          </>
+        }
+        acoes={botoesDaPagina}
+        painelCard={
+          itemSelecionado ? (
+            <div className="flex flex-col gap-3">
+              <CartaoItem
+                key={itemSelecionado.id}
+                item={itemSelecionado}
+                cliques={cliques[itemSelecionado.id] ?? 0}
+                primeiro
+                ultimo
+                arrastando={false}
+                projectId={pagina.project_id}
+                paginaId={pagina.id}
+                onArrastar={() => {}}
+                onMudar={(c) => mudarItem(itemSelecionado.id, c)}
+                onMover={() => {}}
+                onRemover={() => removerItem(itemSelecionado.id)}
+                semOrdem
+              />
+              <p className="m-0 text-[12px] leading-normal text-texto-3">
+                Tamanho e lugar se escolhem na própria página: passe o mouse sobre o card para os tamanhos e arraste para mudar de lugar.
+              </p>
+            </div>
+          ) : null
+        }
+        painelAdicionar={
+          <div className="flex flex-col gap-3">
+            <AdicionarItens itens={itens} onAdicionar={adicionarItem} compacto />
+            <p className="m-0 text-[12px] leading-normal text-texto-3">
+              O card novo entra no primeiro espaço livre da página. Clique num card para editar o texto, o link e a imagem.
+            </p>
+          </div>
+        }
+        painelPerfil={<EditorPerfil pagina={pagina} podeVerificar={superAdmin} onMudar={mudarPagina} />}
+        painelAparencia={<EditorAparencia pagina={pagina} podeTirarMarca={superAdmin} onMudar={(tema) => mudarPagina({ tema })} estreito />}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -216,20 +305,10 @@ function EditorCarregado({ inicial, itensIniciais }: { inicial: PaginaLinks; ite
         acoes={
           <>
             <IndicadorSalvamento estado={estado} />
-            <button type="button" onClick={() => void copiarLink(pagina.slug)} className="btn btn-secundario btn-40" title={urlPublica(pagina.slug)}>
-              <Copy size={15} strokeWidth={1.9} aria-hidden />
-              <span className="hidden sm:inline">Copiar link</span>
+            <button type="button" onClick={() => setAba("montar")} className="btn btn-primario btn-40">
+              <Pencil size={15} strokeWidth={2} aria-hidden /> Editar página
             </button>
-            {pagina.publicada ? (
-              <a href={urlPublica(pagina.slug)} target="_blank" rel="noreferrer" className="btn btn-secundario btn-40">
-                <ExternalLink size={15} strokeWidth={1.9} aria-hidden />
-                <span className="hidden sm:inline">Abrir</span>
-              </a>
-            ) : (
-              <button type="button" onClick={() => void publicar(true)} className="btn btn-primario btn-40">
-                Publicar
-              </button>
-            )}
+            {botoesDaPagina}
           </>
         }
       />
@@ -250,31 +329,18 @@ function EditorCarregado({ inicial, itensIniciais }: { inicial: PaginaLinks; ite
         valor={aba}
         onChange={setAba}
         abas={[
-          { id: "links", rotulo: "Links" },
+          { id: "metricas", rotulo: "Métricas" },
           { id: "perfil", rotulo: "Perfil" },
           { id: "aparencia", rotulo: "Aparência" },
-          { id: "metricas", rotulo: "Métricas" },
           { id: "config", rotulo: "Configurações" },
         ]}
       />
 
       <div className={comPrevia ? "grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]" : ""}>
         <div className="min-w-0">
-          {aba === "links" && (
-            <EditorLinks
-              itens={itens}
-              cliques={cliques}
-              projectId={pagina.project_id}
-              paginaId={pagina.id}
-              onMudar={mudarItem}
-              onAdicionar={adicionarItem}
-              onRemover={removerItem}
-              onReordenar={reordenar}
-            />
-          )}
-          {aba === "perfil" && <EditorPerfil pagina={pagina} onMudar={mudarPagina} />}
+          {aba === "perfil" && <EditorPerfil pagina={pagina} podeVerificar={superAdmin} onMudar={mudarPagina} />}
           {aba === "aparencia" && <EditorAparencia pagina={pagina} podeTirarMarca={superAdmin} onMudar={(tema) => mudarPagina({ tema })} />}
-          {aba === "metricas" && <MetricasLinks paginaId={pagina.id} publicada={pagina.publicada} />}
+          {aba === "metricas" && <MetricasLinks paginaId={pagina.id} publicada={pagina.publicada} itens={itens} />}
           {aba === "config" && (
             <ConfigPagina
               pagina={pagina}

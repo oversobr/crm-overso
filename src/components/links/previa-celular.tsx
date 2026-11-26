@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { Spinner } from "@/components/ds/carregando";
 import type { DadosPublicos } from "@/lib/links";
 
 /** A página pública de verdade (public/pagina-links), em modo prévia. */
@@ -55,6 +56,11 @@ export function PreviaCelular({ dados, largura = 320 }: { dados: DadosPublicos; 
           quadro.current?.contentWindow?.postMessage({ tipo: "overso-links", dados }, window.location.origin);
         }}
       />
+      {!pronta && (
+        <span role="status" aria-label="Carregando a prévia" className="absolute inset-0 flex items-center justify-center rounded-[34px] bg-[#1a1f26]">
+          <Spinner tamanho={30} claro />
+        </span>
+      )}
     </div>
   );
 }

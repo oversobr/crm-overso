@@ -30,6 +30,8 @@ export type Tema = {
   fonte: Fonte;
   /** Rodapé "Feito pela OVERSO". */
   marca: boolean;
+  /** Selo dourado de verificado na foto. Quem liga é a equipe OVERSO. */
+  verificado?: boolean;
 };
 
 export const REDES = [
@@ -52,7 +54,7 @@ export type Rede = (typeof REDES)[number];
 
 export type RedeLink = { rede: Rede; url: string };
 
-export type TipoItem = "link" | "titulo" | "video";
+export type TipoItem = "link" | "titulo" | "video" | "mapa";
 export type FormatoBotao = "icone" | "grande";
 
 /** O formato em vigor: o escolhido ou, nos botões de antes do 41, o que a imagem decide. */
@@ -72,6 +74,12 @@ export type ItemLink = {
   imagem?: string | null;
   /** Qual dos dois aparece (41_links_formato_botao.sql). Nulo = antigo: grande se tiver imagem. */
   formato?: FormatoBotao | null;
+  /** Botão de endereço (42_links_endereco.sql): endereço completo e nome do local. */
+  endereco?: string | null;
+  local_nome?: string | null;
+  /** Coordenadas do endereço, para a prévia do mapa (43_links_mapa_previa.sql). */
+  lat?: number | null;
+  lng?: number | null;
   ordem: number;
   ativo: boolean;
   destaque: Destaque | null;
@@ -79,6 +87,12 @@ export type ItemLink = {
   fim: string | null;
   criado_em: string;
 };
+
+/** Tamanho do card no mosaico: p 1×1 · l 2×1 · a 1×2 · g 2×2 · b botão (linha inteira). */
+export type TamanhoCard = "p" | "l" | "a" | "g" | "b" | "t";
+export type Dispositivo = "computador" | "celular";
+/** Onde fica cada card (44_links_layout.sql). Quem calcula e desenha é o pagina.js. */
+export type Layout = Partial<Record<Dispositivo, Record<string, { x: number; y: number; t: TamanhoCard }>>>;
 
 export type PaginaLinks = {
   id: string;
@@ -90,6 +104,8 @@ export type PaginaLinks = {
   avatar_caminho: string | null;
   tema: Partial<Tema>;
   redes: RedeLink[];
+  /** Ausente = banco antes do 44. */
+  layout?: Layout;
   publicada: boolean;
   criado_em: string;
   atualizado_em: string;
@@ -195,6 +211,108 @@ export function enderecoDoBotao(bruto: string): string | null {
   return validarUrl(/^https?:\/\//i.test(v) ? v : `https://${v}`);
 }
 
+/** Link do Google Maps para o endereço: é o destino do botão quando a janela do mapa não abre. */
+export function linkDoEndereco(local: string | null | undefined, endereco: string | null | undefined): string | null {
+  const consulta = [local, endereco].map((s) => (s ?? "").trim()).filter(Boolean).join(", ");
+  return consulta ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}` : null;
+}
+
+/**
+ * Variações de um endereço brasileiro para o buscador: ele acha a rua com
+ * "R." ou "Rua", mas se perde com bairro depois de hífen, CEP e UF soltos.
+ * "R. Antônio Guitti, 284 - Jardim Eltonville, Sorocaba - SP, 18048-688"
+ * vira, em ordem: o texto limpo; rua com número + cidade; rua + cidade.
+ */
+export function variacoesDoEndereco(endereco: string): string[] {
+  const limpo = endereco
+    .replace(/\b\d{5}-?\d{3}\b/g, " ")
+    .replace(/\s+-\s+/g, ", ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  const partes = limpo
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p && !/^(brasil|brazil|[A-Za-z]{2})$/i.test(p));
+  const ruaComNumero = partes.length > 1 && /^\d+[A-Za-z]?$/.test(partes[1]!) ? `${partes[0]} ${partes[1]}` : partes[0] ?? "";
+  const rua = (partes[0] ?? "").replace(/\s+\d+\w*$/, "");
+  const cidade = partes.length > 1 ? partes[partes.length - 1]! : "";
+  const lista = [endereco.trim(), partes.join(", ")];
+  if (cidade && ruaComNumero && cidade !== ruaComNumero) lista.push(`${ruaComNumero}, ${cidade}`);
+  if (cidade && rua && cidade !== rua) lista.push(`${rua}, ${cidade}`);
+  return [...new Set(lista.filter((v) => v.length >= 4))];
+}
+
+/**
+ * Coordenadas de um endereço, pelo buscador do OpenStreetMap (Nominatim):
+ * gratuito e sem chave, com limite de 1 busca por segundo. O editor chama
+ * uma vez por endereço digitado (não a cada visita), e o resultado fica no
+ * banco. Tenta as variações do endereço e, por último, com o nome do local.
+ * Pode cair na rua e não no número exato: para a prévia, basta.
+ */
+export async function coordenadasDoEndereco(
+  endereco: string,
+  local?: string | null,
+): Promise<{ lat: number; lng: number } | null> {
+  async function buscar(consulta: string) {
+    const r = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&q=${encodeURIComponent(consulta)}`,
+    );
+    if (!r.ok) return null;
+    const achados = (await r.json()) as { lat: string; lon: string }[];
+    const a = achados[0];
+    if (!a) return null;
+    const lat = Number(a.lat);
+    const lng = Number(a.lon);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  }
+  const tentativas = variacoesDoEndereco(endereco);
+  if (local?.trim()) tentativas.push(`${local.trim()}, ${endereco.trim()}`);
+  for (let n = 0; n < tentativas.length; n++) {
+    // Uma busca por segundo: é a regra de uso do serviço gratuito.
+    if (n > 0) await new Promise((r) => setTimeout(r, 1100));
+    const achado = await buscar(tentativas[n]!);
+    if (achado) return achado;
+  }
+  return null;
+}
+
+/** Quadro do OpenStreetMap (256 px) que contém o ponto: a miniatura do mapa no editor. */
+export function quadroDoMapa(lat: number, lng: number, z = 15): string {
+  const lado = 2 ** z;
+  const x = Math.floor(((lng + 180) / 360) * lado);
+  const r = (lat * Math.PI) / 180;
+  const y = Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * lado);
+  return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+}
+
+/**
+ * Miniatura de um card para listas do portal (métricas): a mesma ordem que
+ * a página usa para o ícone. Imagem do card, capa do vídeo, mapa, emoji
+ * ou o ícone do site de destino.
+ */
+export type Miniatura = { tipo: "imagem"; src: string } | { tipo: "emoji"; texto: string } | null;
+
+export function miniaturaDoItem(i: ItemLink): Miniatura {
+  const ehUrl = (v: string | null | undefined) => Boolean(v && /^https:\/\//.test(v));
+  if (i.tipo !== "mapa") {
+    if (ehUrl(i.icone)) return { tipo: "imagem", src: i.icone! };
+    if (ehUrl(i.imagem)) return { tipo: "imagem", src: i.imagem! };
+  }
+  if (i.tipo === "video") {
+    const id = idDoYoutube(i.url);
+    if (id) return { tipo: "imagem", src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` };
+  }
+  if (i.tipo === "mapa" && i.lat != null && i.lng != null) return { tipo: "imagem", src: quadroDoMapa(i.lat, i.lng) };
+  if (i.tipo !== "mapa" && i.icone?.trim()) return { tipo: "emoji", texto: Array.from(i.icone.trim()).slice(0, 2).join("") };
+  try {
+    const host = i.url && /^https?:/.test(i.url) ? new URL(i.url).hostname.replace(/^www\./, "") : "";
+    if (host) return { tipo: "imagem", src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64` };
+  } catch {
+    // endereço estranho: sem miniatura
+  }
+  return null;
+}
+
 /** Botão de WhatsApp com mensagem pronta. */
 export function linkDeWhatsapp(telefone: string, mensagem: string): string | null {
   const d = telefoneInternacional(telefone);
@@ -278,6 +396,7 @@ export function temaCompleto(t: Partial<Tema> | null | undefined): Tema {
     botao: { ...TEMA_PADRAO.botao, ...(tema.botao ?? {}) },
     fonte: tema.fonte ?? TEMA_PADRAO.fonte,
     marca: tema.marca ?? TEMA_PADRAO.marca,
+    verificado: tema.verificado === true,
   };
 }
 
@@ -394,7 +513,17 @@ export type DadosPublicos = {
   avatar: string | null;
   tema: Tema;
   redes: RedeLink[];
-  itens: (Pick<ItemLink, "id" | "tipo" | "titulo" | "url" | "icone" | "destaque"> & { imagem: string | null })[];
+  layout: Layout;
+  itens: (Pick<ItemLink, "id" | "tipo" | "titulo" | "url" | "icone" | "destaque"> & {
+    imagem: string | null;
+    formato: FormatoBotao;
+    endereco: string | null;
+    local: string | null;
+    lat: number | null;
+    lng: number | null;
+    /** Só na tela de montar: botão escondido ou fora do agendamento. */
+    oculto?: boolean;
+  })[];
 };
 
 /** O botão aparece agora na página pública? (ativo e dentro do agendamento) */
@@ -406,7 +535,16 @@ export function noAr(i: Pick<ItemLink, "ativo" | "inicio" | "fim" | "tipo" | "ur
   return true;
 }
 
-export function dadosPublicos(p: Pick<PaginaLinks, "slug" | "titulo" | "bio" | "avatar_url" | "tema" | "redes">, itens: ItemLink[]): DadosPublicos {
+/**
+ * O que a página recebe. `todos`: a tela de montar mostra também os botões
+ * escondidos ou fora do agendamento (apagados, com o selo "Oculto"), para
+ * dar para arrumá-los; a prévia e a página pública mostram só os que estão no ar.
+ */
+export function dadosPublicos(
+  p: Pick<PaginaLinks, "slug" | "titulo" | "bio" | "avatar_url" | "tema" | "redes" | "layout">,
+  itens: ItemLink[],
+  todos = false,
+): DadosPublicos {
   return {
     slug: p.slug,
     titulo: p.titulo,
@@ -414,8 +552,9 @@ export function dadosPublicos(p: Pick<PaginaLinks, "slug" | "titulo" | "bio" | "
     avatar: p.avatar_url,
     tema: temaCompleto(p.tema),
     redes: p.redes,
+    layout: p.layout ?? {},
     itens: itens
-      .filter((i) => noAr(i))
+      .filter((i) => todos || noAr(i))
       .sort((a, b) => a.ordem - b.ordem)
       // Mesma regra do links_abrir (41): a imagem grande só vai quando o formato é "grande".
       .map((i) => ({
@@ -423,9 +562,16 @@ export function dadosPublicos(p: Pick<PaginaLinks, "slug" | "titulo" | "bio" | "
         tipo: i.tipo,
         titulo: i.titulo,
         url: i.url,
-        icone: i.icone,
-        imagem: formatoDoItem(i) === "grande" ? (i.imagem ?? null) : null,
+        // Botão de endereço não usa emoji nem imagem enviada: a imagem dele é o mapa.
+        icone: i.tipo === "mapa" ? null : i.icone,
+        imagem: i.tipo !== "mapa" && formatoDoItem(i) === "grande" ? (i.imagem ?? null) : null,
         destaque: i.destaque,
+        formato: formatoDoItem(i),
+        endereco: i.endereco ?? null,
+        local: i.local_nome ?? null,
+        lat: i.lat ?? null,
+        lng: i.lng ?? null,
+        ...(todos ? { oculto: !noAr(i) } : {}),
       })),
   };
 }
@@ -531,6 +677,12 @@ function traduzir(error: { code?: string; message?: string }): Error {
   if (/links_paginas_slug_valido/.test(m)) return new Error("Endereço inválido: use letras minúsculas, números e hífen.");
   if (/links_itens_url_segura/.test(m)) return new Error("Endereço do botão inválido: use um link http(s), e-mail ou telefone.");
   if (/links_itens_janela/.test(m)) return new Error("O fim do agendamento precisa vir depois do início.");
+  if (/'layout' column|links_paginas_layout_objeto/.test(m) || (/layout/.test(m) && error.code === "PGRST204"))
+    return new Error("A montagem livre ainda não foi ativada no banco: rode o supabase/44_links_layout.sql.");
+  if (/'lat' column|'lng' column|links_itens_coordenadas/.test(m) || (/\blat\b|\blng\b/.test(m) && error.code === "PGRST204"))
+    return new Error("A prévia do mapa ainda não foi ativada no banco: rode o supabase/43_links_mapa_previa.sql.");
+  if (/'endereco' column|'local_nome' column|column "endereco"|links_itens_tipo_valido/.test(m) || (/endereco|local_nome/.test(m) && error.code === "PGRST204"))
+    return new Error("O botão de endereço ainda não foi ativado no banco: rode o supabase/42_links_endereco.sql.");
   if (/'formato' column|column "formato"/.test(m) || (/formato/.test(m) && error.code === "PGRST204"))
     return new Error("A troca de formato do botão ainda não foi ativada no banco: rode o supabase/41_links_formato_botao.sql.");
   if (/'imagem' column|column "imagem"|links_itens\.imagem/.test(m) || (/imagem/.test(m) && error.code === "PGRST204"))
@@ -549,7 +701,7 @@ export async function criarPaginaLinks(projectId: string, slug: string, titulo: 
   return data as PaginaLinks;
 }
 
-export type PaginaEntrada = Partial<Pick<PaginaLinks, "slug" | "titulo" | "bio" | "avatar_url" | "avatar_caminho" | "tema" | "redes" | "publicada">>;
+export type PaginaEntrada = Partial<Pick<PaginaLinks, "slug" | "titulo" | "bio" | "avatar_url" | "avatar_caminho" | "tema" | "redes" | "layout" | "publicada">>;
 
 export async function salvarPaginaLinks(id: string, campos: PaginaEntrada): Promise<PaginaLinks> {
   const { data, error } = await getSupabaseBrowserClient().from("links_paginas").update(campos).eq("id", id).select("*").single();
@@ -572,7 +724,7 @@ export async function removerPaginaLinks(p: PaginaLinks): Promise<void> {
   }
 }
 
-export type ItemEntrada = Partial<Pick<ItemLink, "tipo" | "titulo" | "url" | "icone" | "imagem" | "formato" | "ordem" | "ativo" | "destaque" | "inicio" | "fim">>;
+export type ItemEntrada = Partial<Pick<ItemLink, "tipo" | "titulo" | "url" | "icone" | "imagem" | "formato" | "endereco" | "local_nome" | "lat" | "lng" | "ordem" | "ativo" | "destaque" | "inicio" | "fim">>;
 
 export async function criarItemLinks(paginaId: string, campos: ItemEntrada): Promise<ItemLink> {
   const { data, error } = await getSupabaseBrowserClient()

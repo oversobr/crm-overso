@@ -31,12 +31,40 @@ function relatorioNoDev(): Plugin {
   };
 }
 
+/**
+ * Só no `npm run dev`: a página de links (public/pagina-links) abre como no
+ * ar, em /l/<slug>, com o config.js montado do .env na hora.
+ */
+function paginaDeLinksLocal(): Plugin {
+  return {
+    name: "overso-pagina-links-local",
+    apply: "serve",
+    configureServer(server) {
+      const env = loadEnv(server.config.mode, process.cwd(), "VITE_");
+      server.middlewares.use((req, res, next) => {
+        const caminho = (req.url ?? "").split("?")[0] ?? "";
+        if (caminho === "/l/config.js" || caminho === "/pagina-links/config.js") {
+          res.setHeader("Content-Type", "text/javascript; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store");
+          res.end(`window.LINKS_CONFIG = ${JSON.stringify({ url: env.VITE_SUPABASE_URL, chave: env.VITE_SUPABASE_ANON_KEY })};\n`);
+          return;
+        }
+        const arquivo = caminho.match(/^\/l\/(pagina\.css|pagina\.js)$/);
+        if (arquivo) req.url = `/pagina-links/${arquivo[1]}`;
+        else if (/^\/l\/[a-zA-Z0-9-]+\/?$/.test(caminho)) req.url = "/pagina-links/index.html";
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // 3000 é a Site URL padrão do Supabase: porta fixa faz os links de
   // confirmação de email caírem no app em vez de numa porta morta.
   server: { port: 3000 },
   plugins: [
     relatorioNoDev(),
+    paginaDeLinksLocal(),
     tsConfigPaths(),
     tailwindcss(),
     // SPA: o build sai como arquivos estáticos (dist/client), sem servidor

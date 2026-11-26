@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChartColumn } from "lucide-react";
+import { ChartColumn, Link2 } from "lucide-react";
 import { useState } from "react";
 
 import { AreaChart } from "@/components/ds/area-chart";
 import { Card, EmptyState, KpiCard, Variacao } from "@/components/ds/card";
 import { MenuSelect, Tabs } from "@/components/ds/controles";
 import { deYmd } from "@/lib/datas";
-import type { MetricasLinks } from "@/lib/links";
-import { metricasLinksQuery, nomeDaOrigem } from "@/lib/links";
+import type { ItemLink, MetricasLinks } from "@/lib/links";
+import { metricasLinksQuery, miniaturaDoItem, nomeDaOrigem } from "@/lib/links";
 
 const inteiro = (n: number) => n.toLocaleString("pt-BR");
 const pct = (parte: number, todo: number) => (todo > 0 ? (100 * parte) / todo : 0);
@@ -22,7 +22,16 @@ function variacao(agora: number, antes: number) {
 
 const NOME_DISPOSITIVO: Record<string, string> = { celular: "Celular", tablet: "Tablet", computador: "Computador" };
 
-export function MetricasLinks({ paginaId, publicada }: { paginaId: string; publicada: boolean }) {
+export function MetricasLinks({
+  paginaId,
+  publicada,
+  itens = [],
+}: {
+  paginaId: string;
+  publicada: boolean;
+  /** Os cards da página, para mostrar a miniatura de cada um na lista de cliques. */
+  itens?: ItemLink[];
+}) {
   const [dias, setDias] = useState(30);
   const [serie, setSerie] = useState<"visitas" | "cliques">("visitas");
   const { data, isLoading, error } = useQuery(metricasLinksQuery(paginaId, dias));
@@ -121,7 +130,9 @@ export function MetricasLinks({ paginaId, publicada }: { paginaId: string; publi
             {m.itens.map((i) => {
               const parte = pct(Number(i.cliques), m.cliques);
               return (
-                <li key={i.id ?? i.titulo} className="flex flex-col gap-1.5">
+                <li key={i.id ?? i.titulo} className="flex items-center gap-3">
+                  <MiniaturaCard item={itens.find((x) => x.id === i.id)} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className={`min-w-0 truncate text-[14px] font-bold ${i.id ? "" : "text-texto-3"}`}>{i.titulo || "Sem título"}</span>
                     <span className="shrink-0 text-[13px] font-bold">
@@ -134,6 +145,7 @@ export function MetricasLinks({ paginaId, publicada }: { paginaId: string; publi
                   <span className="h-2 overflow-hidden rounded-full bg-gelo">
                     <span className="block h-full rounded-full bg-azul" style={{ width: `${Math.max(parte, 1.5)}%` }} />
                   </span>
+                  </div>
                 </li>
               );
             })}
@@ -154,6 +166,22 @@ export function MetricasLinks({ paginaId, publicada }: { paginaId: string; publi
         </Card>
       </div>
     </div>
+  );
+}
+
+/** Miniatura do card na lista de cliques; link apagado fica com o ícone neutro. */
+function MiniaturaCard({ item }: { item: ItemLink | undefined }) {
+  const m = item ? miniaturaDoItem(item) : null;
+  return (
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-borda bg-gelo text-texto-3">
+      {m?.tipo === "imagem" ? (
+        <img src={m.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+      ) : m?.tipo === "emoji" ? (
+        <span className="text-[20px] leading-none">{m.texto}</span>
+      ) : (
+        <Link2 size={18} strokeWidth={1.9} aria-hidden />
+      )}
+    </span>
   );
 }
 

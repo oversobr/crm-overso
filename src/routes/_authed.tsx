@@ -1,6 +1,8 @@
 import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { TelaCarregando, useTelaCarregando } from "@/components/ds/carregando";
 import { PainelProvider, usePainel } from "@/components/painel";
 import { ShellCtx } from "@/components/shell/contexto";
 import { LogoOverso } from "@/components/logo";
@@ -76,7 +78,9 @@ function AppShell() {
             sai: com 100vh o rodapé do painel fica escondido atrás dela.
             overflow-hidden trava a moldura; só o <main> rola. */}
         {semMoldura ? (
-          <Outlet />
+          <EscondeAteCarregar>
+            <Outlet />
+          </EscondeAteCarregar>
         ) : (
           <div className="flex h-dvh overflow-hidden bg-gelo text-marinho">
             <Sidebar
@@ -104,6 +108,10 @@ function AreaDoCliente() {
   const { trocas } = usePainel();
   const main = useRef<HTMLElement>(null);
   const atualizando = useAtualizando();
+  // A tela fica escondida, só com o spinner, até os dados chegarem:
+  // ao abrir o portal, ao mudar de tela e ao trocar de cliente.
+  const caminho = useRouterState({ select: (s) => s.location.pathname });
+  const carregando = useTelaCarregando(`${caminho}|${trocas}`);
 
   // A tela nova começa do topo — rolada no meio parecia continuação da antiga.
   useEffect(() => {
@@ -111,8 +119,11 @@ function AreaDoCliente() {
   }, [trocas]);
 
   return (
-    // min-w-0 é o que impede uma tabela larga de esticar a coluna inteira
-    // e empurrar o layout — sem isso o flex-1 cresce além da tela.
+    // Moldura sem rolagem em volta do <main>: o véu de carregamento cobre a
+    // área visível da tela, e não só o topo do conteúdo que rola.
+    <div className="relative flex min-w-0 flex-1">
+    {/* min-w-0 é o que impede uma tabela larga de esticar a coluna inteira
+        e empurrar o layout — sem isso o flex-1 cresce além da tela. */}
     <main
       ref={main}
       data-atualizando={atualizando || undefined}
@@ -122,10 +133,26 @@ function AreaDoCliente() {
       {/* Botão Atualizar: uma barra corre no topo da janela e os dados pulsam
           desfocados (styles.css) até a resposta chegar. */}
       {atualizando && <span aria-hidden className="barra-atualizando" />}
-      <div key={trocas}>
+      <div key={trocas} style={carregando ? { visibility: "hidden" } : undefined} aria-hidden={carregando || undefined}>
         <Outlet />
       </div>
     </main>
+    {carregando && <TelaCarregando />}
+    </div>
+  );
+}
+
+/** Telas sem a moldura (Escolher cliente): mesma regra do spinner, na janela toda. */
+function EscondeAteCarregar({ children }: { children: ReactNode }) {
+  const caminho = useRouterState({ select: (s) => s.location.pathname });
+  const carregando = useTelaCarregando(caminho);
+  return (
+    <>
+      <div style={carregando ? { visibility: "hidden" } : undefined} aria-hidden={carregando || undefined}>
+        {children}
+      </div>
+      {carregando && <TelaCarregando fixo />}
+    </>
   );
 }
 

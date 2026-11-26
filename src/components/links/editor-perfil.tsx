@@ -2,14 +2,25 @@ import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Card } from "@/components/ds/card";
+import { Switch } from "@/components/ds/controles";
 import type { PaginaEntrada, PaginaLinks, Rede, RedeLink } from "@/lib/links";
-import { apagarImagemLinks, enderecoDaRede, INFO_REDE, REDES, subirImagemLinks, textoDaRede } from "@/lib/links";
+import { apagarImagemLinks, enderecoDaRede, INFO_REDE, REDES, subirImagemLinks, temaCompleto, textoDaRede } from "@/lib/links";
 import { toast } from "@/lib/toast";
 
 import { IconeRede } from "./icones-redes";
 import { RecortarImagem } from "./recortar-imagem";
 
-export function EditorPerfil({ pagina, onMudar }: { pagina: PaginaLinks; onMudar: (c: PaginaEntrada) => void }) {
+export function EditorPerfil({
+  pagina,
+  podeVerificar,
+  onMudar,
+}: {
+  pagina: PaginaLinks;
+  /** O selo de verificado é concedido pela OVERSO: só a equipe vê a opção. */
+  podeVerificar: boolean;
+  onMudar: (c: PaginaEntrada) => void;
+}) {
+  const tema = temaCompleto(pagina.tema);
   return (
     <div className="flex flex-col gap-4">
       <Card titulo="Perfil" subtitulo="O que aparece no topo da página">
@@ -38,8 +49,40 @@ export function EditorPerfil({ pagina, onMudar }: { pagina: PaginaLinks; onMudar
         </label>
       </Card>
 
+      {podeVerificar && (
+        <Card>
+          <div className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-3">
+              <SeloDourado />
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[14px] font-bold">Selo de verificado</span>
+                <span className="text-[12px] text-texto-3">Selo dourado na foto de perfil. Só a equipe OVERSO vê esta opção.</span>
+              </span>
+            </span>
+            <Switch ligado={tema.verificado === true} onChange={(verificado) => onMudar({ tema: { ...tema, verificado } })} rotulo="Selo de verificado" />
+          </div>
+        </Card>
+      )}
+
       <RedesSociais redes={pagina.redes} onMudar={(redes) => onMudar({ redes })} />
     </div>
+  );
+}
+
+/** O mesmo selo da página pública, para a opção ficar reconhecível. */
+function SeloDourado() {
+  return (
+    <svg viewBox="0 0 256 256" width={30} height={30} aria-hidden className="shrink-0">
+      <defs>
+        <linearGradient id="selo-ouro-editor" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFE08A" />
+          <stop offset="0.5" stopColor="#F2B632" />
+          <stop offset="1" stopColor="#C98A10" />
+        </linearGradient>
+      </defs>
+      <path d="M240,128c0,10.44-7.51,18.27-14.14,25.18-3.77,3.94-7.67,8-9.14,11.57-1.36,3.27-1.44,8.69-1.52,13.94-.15,9.76-.31,20.82-8,28.51s-18.75,7.85-28.51,8c-5.25.08-10.67.16-13.94,1.52-3.57,1.47-7.63,5.37-11.57,9.14C146.27,232.49,138.44,240,128,240s-18.27-7.51-25.18-14.14c-3.94-3.77-8-7.67-11.57-9.14-3.27-1.36-8.69-1.44-13.94-1.52-9.76-.15-20.82-.31-28.51-8s-7.85-18.75-8-28.51c-.08-5.25-.16-10.67-1.52-13.94-1.47-3.57-5.37-7.63-9.14-11.57C23.51,146.27,16,138.44,16,128s7.51-18.27,14.14-25.18c3.77-3.94,7.67-8,9.14-11.57,1.36-3.27,1.44-8.69,1.52-13.94.15-9.76.31-20.82,8-28.51s18.75-7.85,28.51-8c5.25-.08,10.67-.16,13.94-1.52,3.57-1.47,7.63-5.37,11.57-9.14C109.73,23.51,117.56,16,128,16s18.27,7.51,25.18,14.14c3.94,3.77,8,7.67,11.57,9.14,3.27,1.36,8.69,1.44,13.94,1.52,9.76.15,20.82.31,28.51,8s7.85,18.75,8,28.51c.08,5.25.16,10.67,1.52,13.94,1.47,3.57,5.37,7.63,9.14,11.57C232.49,109.73,240,117.56,240,128Z" fill="url(#selo-ouro-editor)" />
+      <path d="M84 130 L114 160 L172 100" fill="none" stroke="#FFFFFF" strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

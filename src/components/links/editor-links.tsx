@@ -7,6 +7,7 @@ import {
   Heading,
   ImagePlus,
   Link2,
+  MapPin,
   MousePointerClick,
   Plus,
   Sparkles,
@@ -14,11 +15,21 @@ import {
   X,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Switch } from "@/components/ds/controles";
 import type { Destaque, ItemEntrada, ItemLink } from "@/lib/links";
-import { enderecoDoBotao, formatoDoItem, idDoYoutube, linkDeWhatsapp, miniaturaDaImagem, subirImagemLinks } from "@/lib/links";
+import {
+  coordenadasDoEndereco,
+  enderecoDoBotao,
+  formatoDoItem,
+  idDoYoutube,
+  linkDeWhatsapp,
+  linkDoEndereco,
+  miniaturaDaImagem,
+  quadroDoMapa,
+  subirImagemLinks,
+} from "@/lib/links";
 import { toast } from "@/lib/toast";
 
 import { RecortarImagem } from "./recortar-imagem";
@@ -34,13 +45,23 @@ type Props = {
   onReordenar: (lista: ItemLink[]) => void;
 };
 
-type Novo = "link" | "whatsapp" | "video" | null;
+type Novo = "link" | "whatsapp" | "video" | "mapa" | null;
 
-/** Lista de botões da página, do jeito que aparecem nela (de cima para baixo). */
-export function EditorLinks({ itens, cliques, projectId, paginaId, onMudar, onAdicionar, onRemover, onReordenar }: Props) {
+/**
+ * Botões de adicionar (link, título, WhatsApp, vídeo, endereço) e os
+ * formulários de cada um. Fica na lista e no painel da tela de montar.
+ */
+export function AdicionarItens({
+  itens,
+  onAdicionar,
+  compacto = false,
+}: {
+  itens: ItemLink[];
+  onAdicionar: (campos: ItemEntrada) => Promise<void>;
+  /** Painel estreito: os botões dividem a largura em duas colunas. */
+  compacto?: boolean;
+}) {
   const [novo, setNovo] = useState<Novo>(null);
-  const [arrastando, setArrastando] = useState<string | null>(null);
-  const [sobre, setSobre] = useState<string | null>(null);
 
   // Item novo entra no topo da lista, como no Linktree: é o que o cliente quer destacar agora.
   const ordemDoTopo = () => (itens.length ? Math.min(...itens.map((i) => i.ordem)) - 1 : 0);
@@ -49,6 +70,50 @@ export function EditorLinks({ itens, cliques, projectId, paginaId, onMudar, onAd
     await onAdicionar({ ordem: ordemDoTopo(), ...campos });
     setNovo(null);
   }
+
+  const secundario = `btn btn-secundario${compacto ? " btn-40 justify-start" : ""}`;
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      <div className={compacto ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-2"}>
+        <button
+          type="button"
+          onClick={() => setNovo(novo === "link" ? null : "link")}
+          className={compacto ? "btn btn-primario btn-40 col-span-2" : "btn btn-primario flex-1 sm:flex-none"}
+        >
+          <Plus size={16} strokeWidth={2.2} aria-hidden /> Adicionar link
+        </button>
+        <button
+          type="button"
+          onClick={() => void adicionar({ tipo: "titulo", titulo: "Nova seção" })}
+          className={secundario}
+          title="Um título para separar grupos de links"
+        >
+          <Heading size={16} strokeWidth={2} aria-hidden /> Título
+        </button>
+        <button type="button" onClick={() => setNovo(novo === "whatsapp" ? null : "whatsapp")} className={secundario}>
+          <WhatsappLogo size={17} weight="fill" aria-hidden /> WhatsApp
+        </button>
+        <button type="button" onClick={() => setNovo(novo === "video" ? null : "video")} className={secundario}>
+          <YoutubeLogo size={17} weight="fill" aria-hidden /> Vídeo
+        </button>
+        <button type="button" onClick={() => setNovo(novo === "mapa" ? null : "mapa")} className={secundario}>
+          <MapPin size={16} strokeWidth={2} aria-hidden /> Endereço
+        </button>
+      </div>
+
+      {novo === "link" && <NovoLink onCancelar={() => setNovo(null)} onCriar={adicionar} />}
+      {novo === "whatsapp" && <NovoWhatsapp onCancelar={() => setNovo(null)} onCriar={adicionar} />}
+      {novo === "video" && <NovoVideo onCancelar={() => setNovo(null)} onCriar={adicionar} />}
+      {novo === "mapa" && <NovoMapa onCancelar={() => setNovo(null)} onCriar={adicionar} />}
+    </div>
+  );
+}
+
+/** Lista de botões da página, do jeito que aparecem nela (de cima para baixo). */
+export function EditorLinks({ itens, cliques, projectId, paginaId, onMudar, onAdicionar, onRemover, onReordenar }: Props) {
+  const [arrastando, setArrastando] = useState<string | null>(null);
+  const [sobre, setSobre] = useState<string | null>(null);
 
   function mover(id: string, passo: -1 | 1) {
     const i = itens.findIndex((x) => x.id === id);
@@ -72,31 +137,9 @@ export function EditorLinks({ itens, cliques, projectId, paginaId, onMudar, onAd
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setNovo(novo === "link" ? null : "link")} className="btn btn-primario flex-1 sm:flex-none">
-          <Plus size={16} strokeWidth={2.2} aria-hidden /> Adicionar link
-        </button>
-        <button
-          type="button"
-          onClick={() => void adicionar({ tipo: "titulo", titulo: "Nova seção" })}
-          className="btn btn-secundario"
-          title="Um título para separar grupos de links"
-        >
-          <Heading size={16} strokeWidth={2} aria-hidden /> Título
-        </button>
-        <button type="button" onClick={() => setNovo(novo === "whatsapp" ? null : "whatsapp")} className="btn btn-secundario">
-          <WhatsappLogo size={17} weight="fill" aria-hidden /> WhatsApp
-        </button>
-        <button type="button" onClick={() => setNovo(novo === "video" ? null : "video")} className="btn btn-secundario">
-          <YoutubeLogo size={17} weight="fill" aria-hidden /> Vídeo
-        </button>
-      </div>
+      <AdicionarItens itens={itens} onAdicionar={onAdicionar} />
 
-      {novo === "link" && <NovoLink onCancelar={() => setNovo(null)} onCriar={adicionar} />}
-      {novo === "whatsapp" && <NovoWhatsapp onCancelar={() => setNovo(null)} onCriar={adicionar} />}
-      {novo === "video" && <NovoVideo onCancelar={() => setNovo(null)} onCriar={adicionar} />}
-
-      {itens.length === 0 && !novo && (
+      {itens.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-[20px] border border-dashed border-azul-borda bg-superficie px-6 py-12 text-center">
           <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-azul-claro text-link">
             <Link2 size={20} strokeWidth={1.9} aria-hidden />
@@ -149,7 +192,7 @@ export function EditorLinks({ itens, cliques, projectId, paginaId, onMudar, onAd
 
 type Painel = "imagem" | "destaque" | "agenda" | null;
 
-function CartaoItem({
+export function CartaoItem({
   item,
   cliques,
   primeiro,
@@ -161,7 +204,10 @@ function CartaoItem({
   onMudar,
   onMover,
   onRemover,
+  semOrdem = false,
 }: {
+  /** No painel da tela de montar: sem alça de arrastar nem setas (a ordem é a da página). */
+  semOrdem?: boolean;
   item: ItemLink;
   cliques: number;
   primeiro: boolean;
@@ -179,6 +225,7 @@ function CartaoItem({
   const [textoUrl, setTextoUrl] = useState(item.url ?? "");
   const [erroUrl, setErroUrl] = useState<string | null>(null);
   const [removendo, setRemovendo] = useState(false);
+  const busca = useBuscaDoMapa(item, onMudar);
 
   const titulo = item.tipo === "titulo";
   const agora = Date.now();
@@ -232,9 +279,10 @@ function CartaoItem({
         item.ativo ? "" : "bg-superficie-2"
       }`}
     >
-      <div className="flex items-stretch gap-1 p-3 pl-1.5">
+      <div className={`flex items-stretch gap-1 p-3 ${semOrdem ? "pl-3" : "pl-1.5"}`}>
         <button
           type="button"
+          hidden={semOrdem}
           aria-label="Arrastar para mudar a ordem"
           title="Arraste para mudar a ordem"
           onPointerDown={() => setPegando(true)}
@@ -251,6 +299,11 @@ function CartaoItem({
               <YoutubeLogo size={13} weight="fill" aria-hidden /> Vídeo do YouTube
             </span>
           )}
+          {item.tipo === "mapa" && (
+            <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.08em] text-texto-3">
+              <MapPin size={13} strokeWidth={2.2} aria-hidden /> Endereço com mapa
+            </span>
+          )}
           <input
             value={item.titulo}
             onChange={(e) => onMudar({ titulo: e.target.value.slice(0, 120) })}
@@ -258,7 +311,38 @@ function CartaoItem({
             aria-label={titulo ? "Nome da seção" : "Texto do botão"}
             className="w-full min-w-0 rounded-md border-0 bg-transparent px-1 py-0.5 text-[15px] font-bold text-marinho outline-none placeholder:text-texto-4 focus:bg-gelo"
           />
-          {!titulo && (
+          {item.tipo === "mapa" && (
+            <>
+              <input
+                value={item.local_nome ?? ""}
+                onChange={(e) => {
+                  const local_nome = e.target.value.slice(0, 120);
+                  onMudar({ local_nome, url: linkDoEndereco(local_nome, item.endereco) });
+                }}
+                placeholder="Nome do local (aparece no topo do mapa)"
+                aria-label="Nome do local"
+                className="w-full min-w-0 rounded-md border-0 bg-transparent px-1 py-0.5 text-[13px] font-semibold text-texto-2 outline-none placeholder:text-texto-4 focus:bg-gelo"
+              />
+              <input
+                value={item.endereco ?? ""}
+                onChange={(e) => {
+                  const endereco = e.target.value.slice(0, 300);
+                  onMudar({ endereco, url: linkDoEndereco(item.local_nome, endereco) });
+                }}
+                placeholder="Rua, número, bairro, cidade"
+                aria-label="Endereço"
+                className="w-full min-w-0 rounded-md border-0 bg-transparent px-1 py-0.5 text-[13px] text-texto-2 outline-none placeholder:text-texto-4 focus:bg-gelo"
+              />
+              {busca === "buscando" && <span className="px-1 text-[12px] font-semibold text-texto-3">Procurando o endereço no mapa…</span>}
+              {busca === "nao-achei" && (
+                <span className="px-1 text-[12px] font-semibold text-alerta">
+                  Não achei esse endereço no mapa: confira número, bairro e cidade. O botão funciona, só fica sem a prévia do mapa.
+                </span>
+              )}
+              {busca === "ok" && <span className="px-1 text-[12px] font-semibold text-sucesso">Endereço encontrado: a prévia do mapa aparece no botão.</span>}
+            </>
+          )}
+          {!titulo && item.tipo !== "mapa" && (
             <>
               <input
                 value={textoUrl}
@@ -301,7 +385,17 @@ function CartaoItem({
               onClick={() => setPainel(painel === "imagem" ? null : "imagem")}
               rotulo="Imagem"
             >
-              {item.imagem && formatoDoItem(item) === "grande" ? (
+              {item.tipo === "mapa" ? (
+                item.lat != null && item.lng != null ? (
+                  <img
+                    src={quadroDoMapa(item.lat, item.lng)}
+                    alt=""
+                    className={`${formatoDoItem(item) === "grande" ? "h-4 w-7" : "h-4 w-4"} rounded-[3px] object-cover`}
+                  />
+                ) : (
+                  <ImagePlus size={16} strokeWidth={1.9} aria-hidden />
+                )
+              ) : item.imagem && formatoDoItem(item) === "grande" ? (
                 <img src={item.imagem} alt="" className="h-4 w-7 rounded-[3px] object-cover" />
               ) : item.icone && /^https:/.test(item.icone) ? (
                 <img src={item.icone} alt="" className="h-4 w-4 rounded-[3px] object-cover" />
@@ -311,7 +405,7 @@ function CartaoItem({
                 <ImagePlus size={16} strokeWidth={1.9} aria-hidden />
               )}
             </Ferramenta>
-            {item.tipo === "link" && (
+            {(item.tipo === "link" || item.tipo === "mapa") && (
               <Ferramenta
                 ativa={painel === "destaque"}
                 marcado={Boolean(item.destaque)}
@@ -340,10 +434,10 @@ function CartaoItem({
         )}
 
         <span className="ml-auto flex items-center gap-0.5">
-          <button type="button" onClick={() => onMover(-1)} disabled={primeiro} aria-label="Subir" title="Subir" className="btn-icone h-8 w-8 min-h-0 disabled:opacity-30">
+          <button type="button" hidden={semOrdem} onClick={() => onMover(-1)} disabled={primeiro} aria-label="Subir" title="Subir" className="btn-icone h-8 w-8 min-h-0 disabled:opacity-30">
             <ChevronUp size={16} strokeWidth={2} aria-hidden />
           </button>
-          <button type="button" onClick={() => onMover(1)} disabled={ultimo} aria-label="Descer" title="Descer" className="btn-icone h-8 w-8 min-h-0 disabled:opacity-30">
+          <button type="button" hidden={semOrdem} onClick={() => onMover(1)} disabled={ultimo} aria-label="Descer" title="Descer" className="btn-icone h-8 w-8 min-h-0 disabled:opacity-30">
             <ChevronDown size={16} strokeWidth={2} aria-hidden />
           </button>
           <button
@@ -471,6 +565,33 @@ function PainelImagem({
   }
 
   const escolher = () => arquivo.current?.click();
+
+  // Botão de endereço: a "imagem" é a prévia do mapa, gerada sozinha.
+  if (item.tipo === "mapa") {
+    return (
+      <Gaveta titulo="Prévia do mapa" onFechar={onFechar}>
+        <div role="radiogroup" aria-label="Tamanho da prévia" className="grid grid-cols-2 gap-2">
+          <OpcaoFormato ativo={!grande} onClick={() => onMudar({ formato: "icone" })} nome="Mapa ao lado" dica="Miniatura do mapa">
+            <span className="flex h-7 w-full items-center gap-1.5 rounded-[7px] border border-borda bg-superficie px-1.5">
+              <span className="h-4 w-4 rounded-[4px] bg-[#e8e4dc] ring-1 ring-[#e5383b]/60" />
+              <span className="h-1.5 flex-1 rounded-full bg-nevoa" />
+            </span>
+          </OpcaoFormato>
+          <OpcaoFormato ativo={grande} onClick={() => onMudar({ formato: "grande" })} nome="Mapa grande" dica="Em cima do texto, como card">
+            <span className="flex w-full flex-col overflow-hidden rounded-[7px] border border-borda bg-superficie">
+              <span className="h-7 w-full bg-[#e8e4dc]" />
+              <span className="mx-auto my-1 h-1.5 w-1/2 rounded-full bg-nevoa" />
+            </span>
+          </OpcaoFormato>
+        </div>
+        <span className="text-[12px] text-texto-3">
+          {item.lat != null
+            ? "A prévia é gerada sozinha a partir do endereço. Mudou o endereço, o mapa acompanha."
+            : "A prévia aparece quando o endereço for encontrado no mapa. Confira o endereço no card acima."}
+        </span>
+      </Gaveta>
+    );
+  }
 
   return (
     <Gaveta titulo="Imagem do botão" onFechar={onFechar}>
@@ -845,6 +966,116 @@ function NovoWhatsapp({ onCancelar, onCriar }: { onCancelar: () => void; onCriar
             Cancelar
           </button>
           <button type="submit" disabled={criando || !url} className="btn btn-primario btn-40">
+            {criando ? "Adicionando…" : "Adicionar"}
+          </button>
+        </div>
+      </form>
+    </CaixaNovo>
+  );
+}
+
+type EstadoBusca = "buscando" | "ok" | "nao-achei" | null;
+
+/**
+ * Mantém as coordenadas do botão de endereço em dia: 1,2 s depois de parar
+ * de digitar o endereço, procura no mapa e grava lat/lng. Botões criados
+ * antes da prévia (sem coordenadas) são procurados ao abrir o editor.
+ */
+function useBuscaDoMapa(item: ItemLink, onMudar: (c: ItemEntrada) => void): EstadoBusca {
+  const [estado, setEstado] = useState<EstadoBusca>(null);
+  const endereco = (item.endereco ?? "").trim();
+  // Endereço que já tem coordenadas certas: não precisa procurar de novo.
+  const ultimo = useRef<string | null>(item.lat != null ? endereco : null);
+  const mudar = useRef(onMudar);
+  mudar.current = onMudar;
+
+  useEffect(() => {
+    if (item.tipo !== "mapa" || endereco.length < 6 || ultimo.current === endereco) return;
+    let vivo = true;
+    const espera = setTimeout(async () => {
+      ultimo.current = endereco;
+      setEstado("buscando");
+      try {
+        const c = await coordenadasDoEndereco(endereco, item.local_nome);
+        if (!vivo) return;
+        mudar.current(c ? { lat: c.lat, lng: c.lng } : { lat: null, lng: null });
+        setEstado(c ? "ok" : "nao-achei");
+      } catch {
+        if (vivo) setEstado(null);
+      }
+    }, 1200);
+    return () => {
+      vivo = false;
+      clearTimeout(espera);
+    };
+  }, [item.tipo, endereco, item.local_nome]);
+
+  return estado;
+}
+
+function NovoMapa({ onCancelar, onCriar }: { onCancelar: () => void; onCriar: (c: ItemEntrada) => Promise<void> }) {
+  const [local, setLocal] = useState("");
+  const [endereco, setEndereco] = useState("");
+  const [titulo, setTitulo] = useState("Nosso endereço");
+  const [criando, setCriando] = useState(false);
+  const url = linkDoEndereco(local, endereco);
+
+  async function criar() {
+    if (!endereco.trim() || !url) return;
+    setCriando(true);
+    try {
+      // Acha o endereço no mapa já na criação; se não achar, cria sem prévia.
+      const coordenadas = await coordenadasDoEndereco(endereco, local).catch(() => null);
+      await onCriar({
+        ...(coordenadas ?? {}),
+        tipo: "mapa",
+        titulo: titulo.trim() || "Nosso endereço",
+        local_nome: local.trim() || null,
+        endereco: endereco.trim(),
+        url,
+      });
+    } catch (e) {
+      toast((e as Error).message, "error");
+      setCriando(false);
+    }
+  }
+
+  return (
+    <CaixaNovo titulo="Botão de endereço com mapa">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void criar();
+        }}
+        className="flex flex-col gap-2.5"
+      >
+        <input
+          autoFocus
+          value={local}
+          onChange={(e) => setLocal(e.target.value)}
+          maxLength={120}
+          placeholder="Nome do local (ex.: Clínica Sorriso)"
+          aria-label="Nome do local"
+          className="campo w-full"
+        />
+        <input
+          value={endereco}
+          onChange={(e) => setEndereco(e.target.value)}
+          maxLength={300}
+          placeholder="Endereço completo: rua, número, bairro, cidade"
+          aria-label="Endereço"
+          className="campo w-full"
+        />
+        <input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} placeholder="Texto do botão" aria-label="Texto do botão" className="campo w-full" />
+        <span className="text-[12px] leading-normal text-texto-3">
+          Na página, o botão abre uma janela com o mapa e os atalhos “Como chegar” (Google Maps) e Waze. Dica: escreva o nome do local como está no
+          Google, para o mapa achar o lugar certo.
+        </span>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onCancelar} className="btn btn-secundario btn-40">
+            Cancelar
+          </button>
+          <button type="submit" disabled={criando || !endereco.trim()} className="btn btn-primario btn-40">
             {criando ? "Adicionando…" : "Adicionar"}
           </button>
         </div>

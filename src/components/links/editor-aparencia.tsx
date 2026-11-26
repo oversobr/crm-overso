@@ -30,8 +30,11 @@ export function EditorAparencia({
   pagina,
   podeTirarMarca,
   onMudar,
+  estreito = false,
 }: {
   pagina: PaginaLinks;
+  /** No painel do modo montar (380px): grades com menos colunas. */
+  estreito?: boolean;
   /** O rodapé "Feito pela OVERSO" é decisão da OVERSO. */
   podeTirarMarca: boolean;
   onMudar: (tema: Tema) => void;
@@ -44,14 +47,16 @@ export function EditorAparencia({
   return (
     <div className="flex flex-col gap-4">
       <Card titulo="Temas prontos" subtitulo="Um ponto de partida; dá para ajustar tudo embaixo">
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+        <div className={`grid grid-cols-3 gap-2.5 ${estreito ? "" : "sm:grid-cols-5"}`}>
           {TEMAS_PRONTOS.map((t) => {
-            const atual = JSON.stringify({ ...t.tema, marca: true }) === JSON.stringify({ ...tema, marca: true });
+            // Rodapé e selo não fazem parte do tema pronto: ficam como estão.
+            const atual =
+              JSON.stringify({ ...t.tema, marca: true, verificado: false }) === JSON.stringify({ ...tema, marca: true, verificado: false });
             return (
               <button
                 key={t.id}
                 type="button"
-                onClick={() => onMudar({ ...t.tema, marca: tema.marca })}
+                onClick={() => onMudar({ ...t.tema, marca: tema.marca, verificado: tema.verificado === true })}
                 aria-pressed={atual}
                 className={`flex flex-col items-center gap-1.5 rounded-[14px] border-[1.5px] p-1.5 pb-2 ${
                   atual ? "border-azul bg-azul-claro" : "border-borda bg-superficie hover:border-nevoa"
@@ -84,7 +89,7 @@ export function EditorAparencia({
             { id: "imagem", rotulo: "Imagem" },
           ]}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={`grid gap-3 ${estreito ? "" : "sm:grid-cols-2"}`}>
           <CampoCor rotulo={tema.fundo.tipo === "degrade" ? "Cor de cima" : "Cor"} valor={tema.fundo.cor} onChange={(cor) => mudarFundo({ cor })} />
           {tema.fundo.tipo === "degrade" && <CampoCor rotulo="Cor de baixo" valor={tema.fundo.cor2} onChange={(cor2) => mudarFundo({ cor2 })} />}
         </div>
@@ -103,7 +108,7 @@ export function EditorAparencia({
         <CampoCor rotulo="Cor do nome, da bio e dos ícones" valor={tema.texto} onChange={(texto) => mudar({ texto })} />
         <div className="flex flex-col gap-1.5">
           <span className="text-[13px] font-bold text-texto-2">Fonte</span>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className={`grid grid-cols-2 gap-2 ${estreito ? "" : "sm:grid-cols-4"}`}>
             {FONTES.map((f) => (
               <Opcao key={f.id} ativa={tema.fonte === f.id} onClick={() => mudar({ fonte: f.id as Fonte })}>
                 <span style={{ fontFamily: f.familia }} className="text-[15px] font-semibold">
@@ -120,7 +125,7 @@ export function EditorAparencia({
       <Card titulo="Botões">
         <div className="flex flex-col gap-1.5">
           <span className="text-[13px] font-bold text-texto-2">Estilo</span>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className={`grid grid-cols-2 gap-2 ${estreito ? "" : "sm:grid-cols-4"}`}>
             {(
               [
                 ["cheio", "Cheio"],
@@ -149,7 +154,7 @@ export function EditorAparencia({
             ]}
           />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={`grid gap-3 ${estreito ? "" : "sm:grid-cols-2"}`}>
           <CampoCor rotulo={tema.botao.estilo === "contorno" ? "Cor da borda e do texto" : "Cor do botão"} valor={tema.botao.cor} onChange={(cor) => mudarBotao({ cor })} />
           {tema.botao.estilo !== "contorno" && <CampoCor rotulo="Cor do texto do botão" valor={tema.botao.texto} onChange={(texto) => mudarBotao({ texto })} />}
         </div>

@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 
+import { CarregandoRota } from "./components/ds/carregando";
 import { routeTree } from "./routeTree.gen";
 
 /**
@@ -17,6 +18,11 @@ export function getRouter() {
     context: { queryClient },
     defaultPreload: "intent",
     scrollRestoration: true,
+    // Tela nova ainda chegando (o código de cada tela é baixado sob demanda):
+    // spinner se passar de 150ms, e ele fica pelo menos 300ms para não piscar.
+    defaultPendingComponent: CarregandoRota,
+    defaultPendingMs: 150,
+    defaultPendingMinMs: 300,
   });
 }
 

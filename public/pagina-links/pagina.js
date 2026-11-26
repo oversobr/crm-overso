@@ -36,6 +36,53 @@
       "link": "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM115.7,192.49a43.31,43.31,0,0,1-55-66.43l25.37-25.37a43.35,43.35,0,0,1,61.25,0,42.9,42.9,0,0,1,9.95,15.43,8,8,0,1,1-15,5.6A27.33,27.33,0,0,0,97.37,112L72,137.37a27.32,27.32,0,0,0,34.68,41.91,8,8,0,1,1,9,13.21Zm79.61-62.55-25.37,25.37A43,43,0,0,1,139.32,168h0a43.35,43.35,0,0,1-40.53-28.12,8,8,0,1,1,15-5.6A27.35,27.35,0,0,0,139.28,152h0a27.14,27.14,0,0,0,19.32-8L184,118.63a27.32,27.32,0,0,0-34.68-41.91,8,8,0,1,1-9-13.21,43.32,43.32,0,0,1,55,66.43Z"
   };
 
+  /* Selo de verificado da OVERSO: serrilhado dourado com o check branco.
+     Dourado de propósito, para não parecer o azul das redes. */
+  function seloVerificado() {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 256 256");
+    s.setAttribute("class", "selo-verificado");
+    s.setAttribute("role", "img");
+    s.setAttribute("aria-label", "Perfil verificado");
+    var titulo = document.createElementNS(ns, "title");
+    titulo.textContent = "Perfil verificado pela OVERSO";
+    s.appendChild(titulo);
+    var defs = document.createElementNS(ns, "defs");
+    var grad = document.createElementNS(ns, "linearGradient");
+    grad.setAttribute("id", "ovl-ouro");
+    grad.setAttribute("x1", "0");
+    grad.setAttribute("y1", "0");
+    grad.setAttribute("x2", "1");
+    grad.setAttribute("y2", "1");
+    [["0", "#FFE08A"], ["0.5", "#F2B632"], ["1", "#C98A10"]].forEach(function (p) {
+      var stop = document.createElementNS(ns, "stop");
+      stop.setAttribute("offset", p[0]);
+      stop.setAttribute("stop-color", p[1]);
+      grad.appendChild(stop);
+    });
+    defs.appendChild(grad);
+    s.appendChild(defs);
+    var selo = document.createElementNS(ns, "path");
+    selo.setAttribute("d", "M240,128c0,10.44-7.51,18.27-14.14,25.18-3.77,3.94-7.67,8-9.14,11.57-1.36,3.27-1.44,8.69-1.52,13.94-.15,9.76-.31,20.82-8,28.51s-18.75,7.85-28.51,8c-5.25.08-10.67.16-13.94,1.52-3.57,1.47-7.63,5.37-11.57,9.14C146.27,232.49,138.44,240,128,240s-18.27-7.51-25.18-14.14c-3.94-3.77-8-7.67-11.57-9.14-3.27-1.36-8.69-1.44-13.94-1.52-9.76-.15-20.82-.31-28.51-8s-7.85-18.75-8-28.51c-.08-5.25-.16-10.67-1.52-13.94-1.47-3.57-5.37-7.63-9.14-11.57C23.51,146.27,16,138.44,16,128s7.51-18.27,14.14-25.18c3.77-3.94,7.67-8,9.14-11.57,1.36-3.27,1.44-8.69,1.52-13.94.15-9.76.31-20.82,8-28.51s18.75-7.85,28.51-8c5.25-.08,10.67-.16,13.94-1.52,3.57-1.47,7.63-5.37,11.57-9.14C109.73,23.51,117.56,16,128,16s18.27,7.51,25.18,14.14c3.94,3.77,8,7.67,11.57,9.14,3.27,1.36,8.69,1.44,13.94,1.52,9.76.15,20.82.31,28.51,8s7.85,18.75,8,28.51c.08,5.25.16,10.67,1.52,13.94,1.47,3.57,5.37,7.63,9.14,11.57C232.49,109.73,240,117.56,240,128Z");
+    selo.setAttribute("fill", "url(#ovl-ouro)");
+    selo.setAttribute("stroke", "#FFFFFF");
+    selo.setAttribute("stroke-width", "14");
+    s.appendChild(selo);
+    var check = document.createElementNS(ns, "path");
+    check.setAttribute("d", "M84 130 L114 160 L172 100");
+    check.setAttribute("fill", "none");
+    check.setAttribute("stroke", "#FFFFFF");
+    check.setAttribute("stroke-width", "24");
+    check.setAttribute("stroke-linecap", "round");
+    check.setAttribute("stroke-linejoin", "round");
+    s.appendChild(check);
+    return s;
+  }
+
+  var ICONE_PINO =
+    "M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z";
+
   var ICONE_COMPARTILHAR =
     "M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z";
 
@@ -63,12 +110,177 @@
 
   var raiz = document.getElementById("raiz");
   var params = new URLSearchParams(location.search);
-  var previa = params.has("previa");
+  // editar: a página dentro do editor do portal, com arrastar e tamanhos
+  // (carrega o editar.js). previa: só mostra. Nos dois, nada é contado.
+  var editar = params.has("editar");
+  var previa = params.has("previa") || editar;
   var config = window.LINKS_CONFIG || null;
   var visitante = idVisitante();
   var origem = origemDaVisita();
   var dispositivo = tipoDeDispositivo();
   var fonteCarregada = null;
+
+  /* ── Mosaico ───────────────────────────────────────────────────────
+     Cada card ocupa x/y/largura/altura numa grade: 4 colunas no computador
+     e 2 no celular; a altura conta em meias-linhas, para o botão (uma
+     meia-linha) caber junto dos quadrados (duas). Tamanhos:
+       p 1×1 · l 2×1 · a 1×2 · g 2×2 · b botão (linha inteira) · t título
+     A arrumação guardada fica em layout[dispositivo][id] = {x, y, t}.
+     Card sem posição guardada é encaixado no primeiro lugar livre, e a
+     grade sempre "cai" para cima: nunca sobra buraco. */
+  var COLUNAS = { computador: 4, celular: 2 };
+  var TAMANHOS = {
+    computador: { p: [1, 2], l: [2, 2], a: [1, 4], g: [2, 4], b: [4, 1] },
+    celular: { p: [1, 2], l: [2, 2], a: [1, 4], g: [2, 4], b: [2, 1] }
+  };
+  var telaGrande = window.matchMedia ? window.matchMedia("(min-width: 1024px)") : null;
+  var estado = { dados: null, layout: {}, itens: [], li: {}, blocos: [], disp: "celular", lista: null };
+
+  function dispositivoAtual() {
+    return telaGrande && telaGrande.matches ? "computador" : "celular";
+  }
+
+  function temCoordenadas(item) {
+    return typeof item.lat === "number" && typeof item.lng === "number" && isFinite(item.lat) && isFinite(item.lng);
+  }
+
+  function tamanhoPadrao(item, disp) {
+    if (item.tipo === "titulo") return "t";
+    if (item.tipo === "video") return "g";
+    // Sem formato (banco antes do 43), a imagem grande decide.
+    var grande = item.formato ? item.formato === "grande" : Boolean(item.imagem);
+    if (grande && (imagemSegura(item.imagem) || (item.tipo === "mapa" && temCoordenadas(item)))) return "g";
+    return disp === "computador" ? "p" : "b";
+  }
+
+  function dimensoes(t, disp) {
+    if (t === "t") return [COLUNAS[disp], 1];
+    return TAMANHOS[disp][t] || TAMANHOS[disp].p;
+  }
+
+  function colide(a, b) {
+    return a !== b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  }
+
+  function bate(bloco, outros) {
+    for (var i = 0; i < outros.length; i++) if (colide(bloco, outros[i])) return true;
+    return false;
+  }
+
+  /* Faz todo mundo "cair" para cima sem sobrepor. `fixo` (o card sendo
+     arrastado) fica exatamente onde está e os outros se ajeitam em volta. */
+  function compactar(blocos, fixo) {
+    var feitos = fixo ? [fixo] : [];
+    blocos
+      .filter(function (b) {
+        return b !== fixo;
+      })
+      .sort(function (a, b) {
+        return a.y - b.y || a.x - b.x;
+      })
+      .forEach(function (b) {
+        while (b.y > 0) {
+          b.y--;
+          if (bate(b, feitos)) {
+            b.y++;
+            break;
+          }
+        }
+        while (bate(b, feitos)) b.y++;
+        feitos.push(b);
+      });
+    return blocos;
+  }
+
+  function encaixar(bloco, blocos, cols) {
+    for (var y = 0; y < 2000; y++) {
+      for (var x = 0; x <= cols - bloco.w; x++) {
+        bloco.x = x;
+        bloco.y = y;
+        if (!bate(bloco, blocos)) return;
+      }
+    }
+  }
+
+  function resolverLayout(itens, layout, disp) {
+    var cols = COLUNAS[disp];
+    var salvo = layout && typeof layout === "object" && layout[disp] && typeof layout[disp] === "object" ? layout[disp] : {};
+    var postos = [];
+    var novos = [];
+    itens.forEach(function (item) {
+      var s = salvo[item.id];
+      if (!s || typeof s !== "object") s = null;
+      var t = item.tipo === "titulo" ? "t" : s && TAMANHOS[disp][s.t] ? s.t : tamanhoPadrao(item, disp);
+      var wh = dimensoes(t, disp);
+      var b = { id: item.id, t: t, w: Math.min(wh[0], cols), h: wh[1], x: 0, y: 0 };
+      if (s && isFinite(s.x) && isFinite(s.y)) {
+        b.x = Math.max(0, Math.min(cols - b.w, Math.round(s.x)));
+        b.y = Math.max(0, Math.round(s.y));
+        postos.push(b);
+      } else {
+        novos.push(b);
+      }
+    });
+    compactar(postos);
+    novos.forEach(function (b) {
+      encaixar(b, postos, cols);
+      postos.push(b);
+    });
+    return postos;
+  }
+
+  function aplicarBlocos(blocos) {
+    blocos.forEach(function (b) {
+      var li = estado.li[b.id];
+      if (!li) return;
+      li.style.gridColumn = b.x + 1 + " / span " + b.w;
+      li.style.gridRow = b.y + 1 + " / span " + b.h;
+      li.setAttribute("data-t", b.t);
+    });
+  }
+
+  function aplicarLayout() {
+    if (!estado.lista) return;
+    estado.disp = dispositivoAtual();
+    estado.blocos = resolverLayout(estado.itens, estado.layout, estado.disp);
+    aplicarBlocos(estado.blocos);
+    if (window.__ovlEditor) window.__ovlEditor.decorar();
+  }
+
+  /* Dentro do editor, o iframe cresce com a página: ela avisa a altura. */
+  var alturaPendente = false;
+  function postarAltura() {
+    if (!previa || window.parent === window || alturaPendente) return;
+    alturaPendente = true;
+    requestAnimationFrame(function () {
+      alturaPendente = false;
+      window.parent.postMessage({ tipo: "overso-links-altura", altura: Math.ceil(document.documentElement.scrollHeight) }, location.origin);
+    });
+  }
+
+  function ouvirTela() {
+    var mudou = function () {
+      aplicarLayout();
+      postarAltura();
+    };
+    if (telaGrande) {
+      if (telaGrande.addEventListener) telaGrande.addEventListener("change", mudou);
+      else if (telaGrande.addListener) telaGrande.addListener(mudou);
+    }
+    window.addEventListener("resize", postarAltura);
+  }
+
+  // O editar.js usa o mesmo motor.
+  window.__ovl = {
+    estado: estado,
+    COLUNAS: COLUNAS,
+    TAMANHOS: TAMANHOS,
+    dimensoes: dimensoes,
+    compactar: compactar,
+    aplicarBlocos: aplicarBlocos,
+    aplicarLayout: aplicarLayout,
+    postarAltura: postarAltura
+  };
 
   /* ── Utilidades ─────────────────────────────────────────────────── */
 
@@ -221,6 +433,198 @@
     return null;
   }
 
+  /* Linha pequena embaixo do título, que só aparece no computador (mosaico):
+     o site de destino, "E-mail", "Telefone", "WhatsApp" ou o endereço. */
+  function destinoDe(item, url) {
+    if (item.tipo === "mapa") return item.endereco || "";
+    if (/^mailto:/i.test(url)) return "E-mail";
+    if (/^tel:/i.test(url)) return "Telefone";
+    var host = hostDe(url);
+    if (host === "wa.me" || /(^|\.)whatsapp\.com$/.test(host)) return "WhatsApp";
+    return host;
+  }
+
+  function hostDe(url) {
+    try {
+      var u = new URL(url);
+      return /^https?:$/.test(u.protocol) ? u.hostname.replace(/^www\./, "") : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* Prévia do mapa montada com os quadrados (tiles) do OpenStreetMap em
+     volta das coordenadas, com o alfinete no centro. Não precisa de chave nem
+     de imagem enviada: o editor grava lat/lng ao achar o endereço.
+     Os quadrados se posicionam a partir do centro, então a prévia se ajusta
+     a qualquer largura sem recalcular nada. */
+  function mapaEstatico(lat, lng, z, grande) {
+    var caixa = el("span", "mapa-estatico");
+    var centro = el("span", "mapa-centro");
+    var lado = Math.pow(2, z);
+    var x = ((lng + 180) / 360) * lado * 256;
+    var r = (lat * Math.PI) / 180;
+    var y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * lado * 256;
+    var meiaL = grande ? 340 : 60;
+    var meiaA = grande ? 200 : 60;
+    for (var tx = Math.floor((x - meiaL) / 256); tx <= Math.floor((x + meiaL) / 256); tx++) {
+      for (var ty = Math.floor((y - meiaA) / 256); ty <= Math.floor((y + meiaA) / 256); ty++) {
+        if (ty < 0 || ty >= lado) continue;
+        var t = el("img");
+        t.src = "https://tile.openstreetmap.org/" + z + "/" + (((tx % lado) + lado) % lado) + "/" + ty + ".png";
+        t.alt = "";
+        t.loading = "lazy";
+        t.decoding = "async";
+        t.draggable = false;
+        t.style.left = Math.round(tx * 256 - x) + "px";
+        t.style.top = Math.round(ty * 256 - y) + "px";
+        centro.appendChild(t);
+      }
+    }
+    caixa.appendChild(centro);
+    var pino = svg(ICONE_PINO);
+    pino.setAttribute("class", "mapa-pino");
+    caixa.appendChild(pino);
+    // Crédito exigido pela licença do OpenStreetMap, dentro do próprio mapa:
+    // por extenso no mapa grande, só o "©" na miniatura.
+    var credito = el("span", grande ? "mapa-credito" : "mapa-credito mini", grande ? "© OpenStreetMap" : "©");
+    credito.title = "Mapa © colaboradores do OpenStreetMap (openstreetmap.org/copyright)";
+    caixa.appendChild(credito);
+    return caixa;
+  }
+
+  /* Clique num card. No editor quem cuida é o editar.js (selecionar).
+     Endereço abre a janela do mapa; vídeo em card grande toca ali mesmo
+     (em card pequeno ou botão, abre o YouTube). */
+  function aoClicar(e, item, li, idVideo) {
+    if (editar) {
+      e.preventDefault();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (item.tipo === "mapa" && (item.endereco || item.local)) {
+      e.preventDefault();
+      if (!previa) contarClique(item);
+      abrirMapa(item, e.currentTarget);
+      return;
+    }
+    if (idVideo && li && /^(g|a|l)$/.test(li.getAttribute("data-t") || "")) {
+      e.preventDefault();
+      if (previa) return;
+      contarClique(item);
+      var caixa = el("div", "video-aberto");
+      var f = el("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(idVideo) + "?autoplay=1&rel=0";
+      f.title = item.titulo || "Vídeo do YouTube";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.setAttribute("allowfullscreen", "");
+      caixa.appendChild(f);
+      li.replaceChildren(caixa);
+      return;
+    }
+    if (previa) {
+      e.preventDefault();
+      return;
+    }
+    contarClique(item);
+  }
+
+  /* Janela do endereço: nome do local, endereço, mapa do Google e os atalhos
+     "Como chegar" (Google Maps) e Waze. O mapa é o modo de incorporar sem
+     chave do Google; se um dia parar, troca-se pela Maps Embed API. */
+  function abrirMapa(item, origem) {
+    var consulta = [item.local, item.endereco].filter(Boolean).join(", ") || item.titulo || "";
+    var q = encodeURIComponent(consulta);
+    var antesOverflow = document.body.style.overflow;
+
+    var fundo = el("div", "mapa-fundo");
+    var caixa = el("div", "mapa-caixa");
+    caixa.setAttribute("role", "dialog");
+    caixa.setAttribute("aria-modal", "true");
+    caixa.setAttribute("aria-labelledby", "mapa-titulo");
+
+    var topo = el("div", "mapa-topo");
+    var nome = el("h2", "mapa-nome", item.local || item.titulo || "Endereço");
+    nome.id = "mapa-titulo";
+    topo.appendChild(nome);
+    if (item.endereco) {
+      var linha = el("p", "mapa-endereco");
+      linha.appendChild(svg(ICONE_PINO));
+      linha.appendChild(el("span", null, item.endereco));
+      topo.appendChild(linha);
+    }
+    caixa.appendChild(topo);
+
+    var quadro = el("div", "mapa-quadro");
+    var mapa = el("iframe");
+    // Endereço final do Google (o "maps?q=…&output=embed" redireciona para cá).
+    // "!" separa campos nesse formato, então também é codificado.
+    mapa.src = "https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1s" + q.replace(/!/g, "%21");
+    mapa.title = "Mapa: " + consulta;
+    mapa.loading = "lazy";
+    mapa.referrerPolicy = "no-referrer-when-downgrade";
+    quadro.appendChild(mapa);
+    caixa.appendChild(quadro);
+
+    var base = el("div", "mapa-acoes");
+    var rota = el("a", "mapa-botao principal");
+    rota.href = "https://www.google.com/maps/dir/?api=1&destination=" + q;
+    rota.target = "_blank";
+    rota.rel = "noopener";
+    rota.appendChild(svg(ICONE_PINO));
+    rota.appendChild(el("span", null, "Como chegar"));
+    base.appendChild(rota);
+
+    var waze = el("a", "mapa-botao", "Waze");
+    waze.href = "https://waze.com/ul?q=" + q + "&navigate=yes";
+    waze.target = "_blank";
+    waze.rel = "noopener";
+    base.appendChild(waze);
+
+    var espaco = el("span", "mapa-espaco");
+    base.appendChild(espaco);
+
+    var partilhar = el("button", "mapa-redondo");
+    partilhar.type = "button";
+    partilhar.setAttribute("aria-label", "Compartilhar endereço");
+    partilhar.title = "Compartilhar";
+    partilhar.appendChild(svg(ICONE_COMPARTILHAR));
+    partilhar.addEventListener("click", function () {
+      var link = "https://www.google.com/maps/search/?api=1&query=" + q;
+      if (navigator.share) navigator.share({ title: item.local || item.titulo || "Endereço", text: consulta, url: link }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(consulta + " " + link).then(function () { avisar("Endereço copiado"); });
+    });
+    base.appendChild(partilhar);
+
+    var fechar = el("button", "mapa-redondo");
+    fechar.type = "button";
+    fechar.setAttribute("aria-label", "Fechar");
+    fechar.title = "Fechar";
+    fechar.appendChild(svg("M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"));
+    base.appendChild(fechar);
+    caixa.appendChild(base);
+
+    function sair() {
+      document.removeEventListener("keydown", tecla);
+      fundo.remove();
+      document.body.style.overflow = antesOverflow;
+      if (origem && origem.focus) origem.focus();
+    }
+    function tecla(ev) {
+      if (ev.key === "Escape") sair();
+    }
+    fechar.addEventListener("click", sair);
+    fundo.addEventListener("click", function (ev) {
+      if (ev.target === fundo) sair();
+    });
+    document.addEventListener("keydown", tecla);
+
+    fundo.appendChild(caixa);
+    document.body.appendChild(fundo);
+    document.body.style.overflow = "hidden";
+    if (fechar.focus) fechar.focus();
+  }
+
   function avisar(texto) {
     var a = el("div", "aviso-flutuante", texto);
     a.setAttribute("role", "status");
@@ -304,98 +708,99 @@
 
   /* ── Montagem ───────────────────────────────────────────────────── */
 
+  function imagemPreguicosa(src) {
+    var i = el("img");
+    i.src = src;
+    i.alt = "";
+    i.loading = "lazy";
+    i.decoding = "async";
+    i.draggable = false;
+    return i;
+  }
+
+  /* Cada card leva as duas coisas, e o tamanho decide qual aparece (CSS):
+       mídia  imagem, mapa ou capa do vídeo, nos cards grandes (2×2, 1×2, 2×1)
+       ícone  emoji, miniatura, mapa pequeno ou ícone do site, nos pequenos
+     Imagem escondida com loading="lazy" nem chega a ser baixada. */
   function montarItem(item) {
-    var li = el("li");
+    var li = el("li", "item tipo-" + (item.tipo || "link"));
+    if (item.oculto) li.classList.add("oculto");
 
     if (item.tipo === "titulo") {
-      li.appendChild(el("h2", "secao", item.titulo || ""));
+      li.appendChild(el("h2", "secao", item.titulo || (editar ? "Título de seção" : "")));
       return li;
     }
 
     var url = urlSegura(item.url);
-    if (!url) return null;
-
-    if (item.tipo === "video") {
-      var id = idDoYoutube(url);
-      if (!id) return null;
-      var caixa = el("div", "video");
-      var play = el("button");
-      play.type = "button";
-      play.setAttribute("aria-label", "Assistir: " + (item.titulo || "vídeo"));
-      play.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg")';
-      play.addEventListener("click", function () {
-        if (previa) return;
-        contarClique(item);
-        var f = el("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0";
-        f.title = item.titulo || "Vídeo do YouTube";
-        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-        f.setAttribute("allowfullscreen", "");
-        caixa.replaceChildren(f);
-      });
-      caixa.appendChild(play);
-      li.appendChild(caixa);
-      if (item.titulo) li.appendChild(el("p", "video-titulo", item.titulo));
-      return li;
+    if (!url && !editar) return null;
+    var idVideo = item.tipo === "video" && url ? idDoYoutube(url) : null;
+    if (item.tipo === "video" && !idVideo && !editar) return null;
+    var temMapa = item.tipo === "mapa" && temCoordenadas(item);
+    var imagemGrande = item.tipo === "mapa" ? null : imagemSegura(item.imagem);
+    var miniatura = null;
+    var emoji = "";
+    if (item.tipo !== "mapa" && typeof item.icone === "string" && item.icone.trim()) {
+      miniatura = imagemSegura(item.icone);
+      if (!miniatura) emoji = Array.from(item.icone.trim()).slice(0, 4).join("");
     }
 
     var a = el("a", "botao");
-    a.href = url;
-    a.rel = "noopener";
+    if (url) {
+      a.href = url;
+      a.rel = "noopener";
+    }
     if (item.destaque === "pulsar" || item.destaque === "balancar") a.setAttribute("data-destaque", item.destaque);
 
-    // Imagem grande: o botão vira card, com a imagem em cima e o texto embaixo.
-    var imagemGrande = imagemSegura(item.imagem);
-    if (imagemGrande) {
-      a.className = "botao card";
-      var capa = el("img", "capa");
-      capa.src = imagemGrande;
-      capa.alt = "";
-      capa.loading = "lazy";
-      capa.decoding = "async";
-      a.appendChild(capa);
-      a.appendChild(el("span", "rotulo", item.titulo || url));
-      a.addEventListener("click", function (e) {
-        if (previa) {
-          e.preventDefault();
-          return;
-        }
-        contarClique(item);
-      });
-      li.appendChild(a);
-      return li;
+    var midia = null;
+    if (idVideo) {
+      midia = el("span", "midia midia-video");
+      midia.appendChild(imagemPreguicosa("https://i.ytimg.com/vi/" + encodeURIComponent(idVideo) + "/hqdefault.jpg"));
+      midia.appendChild(el("span", "play"));
+    } else if (temMapa) {
+      midia = mapaEstatico(item.lat, item.lng, 16, true);
+      midia.classList.add("midia");
+    } else if (imagemGrande || miniatura) {
+      midia = el("span", "midia");
+      midia.appendChild(imagemPreguicosa(imagemGrande || miniatura));
+    }
+    if (midia) {
+      a.appendChild(midia);
+      li.classList.add("com-midia");
     }
 
-    var icone = typeof item.icone === "string" ? item.icone.trim() : "";
-    if (icone) {
-      var caixaIcone = el("span", "icone");
-      caixaIcone.setAttribute("aria-hidden", "true");
-      var img = imagemSegura(icone);
-      if (img) {
-        // Miniatura de imagem: caixa maior e mais perto da borda que a do emoji.
-        caixaIcone.className = "icone com-imagem";
-        var i = el("img");
-        i.src = img;
-        i.alt = "";
-        i.loading = "lazy";
-        i.decoding = "async";
-        caixaIcone.appendChild(i);
-      } else {
-        // Emoji (ou um símbolo curto): no máximo 4 caracteres visíveis.
-        caixaIcone.textContent = Array.from(icone).slice(0, 4).join("");
-      }
-      a.appendChild(caixaIcone);
+    var icone = el("span", "icone");
+    icone.setAttribute("aria-hidden", "true");
+    var host = url ? hostDe(url) : "";
+    if (miniatura || imagemGrande) {
+      icone.appendChild(imagemPreguicosa(miniatura || imagemGrande));
+      li.classList.add("ic-imagem");
+    } else if (idVideo) {
+      icone.appendChild(imagemPreguicosa("https://i.ytimg.com/vi/" + encodeURIComponent(idVideo) + "/mqdefault.jpg"));
+      li.classList.add("ic-imagem");
+    } else if (temMapa) {
+      icone.appendChild(mapaEstatico(item.lat, item.lng, 15, false));
+      li.classList.add("ic-imagem");
+    } else if (emoji) {
+      icone.textContent = emoji;
+      li.classList.add("ic-emoji");
+    } else if (host) {
+      icone.classList.add("favicon");
+      icone.appendChild(imagemPreguicosa("https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64"));
+      li.classList.add("ic-site");
+    } else {
+      icone = null;
     }
-    a.appendChild(el("span", "rotulo", item.titulo || url));
+    if (icone) a.appendChild(icone);
+
+    var texto = el("span", "texto");
+    texto.appendChild(el("span", "rotulo", item.titulo || (item.tipo === "mapa" ? "Endereço" : url || "Novo link")));
+    var destino = url ? destinoDe(item, url) : "";
+    if (destino) texto.appendChild(el("span", "dominio", destino));
+    a.appendChild(texto);
 
     a.addEventListener("click", function (e) {
-      if (previa) {
-        e.preventDefault();
-        return;
-      }
-      contarClique(item);
+      aoClicar(e, item, li, idVideo);
     });
-
     li.appendChild(a);
     return li;
   }
@@ -431,62 +836,75 @@
 
     var coluna = el("div", "coluna");
 
-    var compartilhar = el("button", "compartilhar");
-    compartilhar.type = "button";
-    compartilhar.setAttribute("aria-label", "Compartilhar esta página");
-    compartilhar.title = "Compartilhar";
-    compartilhar.appendChild(svg(ICONE_COMPARTILHAR));
-    compartilhar.addEventListener("click", function () {
-      if (previa) return;
-      var endereco = location.origin + location.pathname;
-      if (navigator.share) {
-        navigator.share({ title: dados.titulo || "Links", url: endereco }).catch(function () {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(endereco).then(function () {
-          avisar("Link copiado");
-        });
-      }
-    });
-    coluna.appendChild(compartilhar);
+    // Três blocos: perfil, lista e fim (créditos). No celular ficam um embaixo
+    // do outro; no computador o perfil vai para a esquerda e a lista vira mosaico.
+    var perfil = el("div", "perfil");
+    var fim = el("div", "fim");
 
+    var temaPerfil = dados.tema && typeof dados.tema === "object" ? dados.tema : {};
+    var caixaAvatar = el("div", "avatar-caixa");
     var avatar = imagemSegura(dados.avatar);
     if (avatar) {
       var img = el("img", "avatar");
       img.src = avatar;
       img.alt = dados.titulo || "";
-      img.width = 96;
-      img.height = 96;
-      coluna.appendChild(img);
+      img.width = 128;
+      img.height = 128;
+      caixaAvatar.appendChild(img);
     } else if (dados.titulo) {
-      coluna.appendChild(el("div", "avatar avatar-letra", Array.from(dados.titulo.trim())[0] || ""));
+      caixaAvatar.appendChild(el("div", "avatar avatar-letra", Array.from(dados.titulo.trim())[0] || ""));
+    }
+    if (caixaAvatar.children.length) {
+      // Selo dourado de verificado, no canto da foto. Quem liga é a OVERSO.
+      if (temaPerfil.verificado === true) caixaAvatar.appendChild(seloVerificado());
+      perfil.appendChild(caixaAvatar);
     }
 
-    if (dados.titulo) coluna.appendChild(el("h1", "nome", dados.titulo));
-    if (dados.bio) coluna.appendChild(el("p", "bio", dados.bio));
+    if (dados.titulo) perfil.appendChild(el("h1", "nome", dados.titulo));
+    if (dados.bio) perfil.appendChild(el("p", "bio", dados.bio));
 
     var redes = montarRedes(dados.redes);
-    if (redes) coluna.appendChild(redes);
+    if (redes) perfil.appendChild(redes);
+    coluna.appendChild(perfil);
 
     var lista = el("ul", "lista");
+    estado.li = {};
+    estado.itens = [];
     (Array.isArray(dados.itens) ? dados.itens : []).forEach(function (item) {
-      if (!item || typeof item !== "object") return;
+      if (!item || typeof item !== "object" || !item.id) return;
       var li = montarItem(item);
-      if (li) lista.appendChild(li);
+      if (!li) return;
+      li.setAttribute("data-id", item.id);
+      estado.li[item.id] = li;
+      estado.itens.push(item);
+      lista.appendChild(li);
     });
+    estado.dados = dados;
+    estado.lista = lista;
+    estado.layout = dados.layout && typeof dados.layout === "object" ? dados.layout : {};
     coluna.appendChild(lista);
 
+
+    // "Feito pela OVERSO" em dois lugares, e o CSS mostra um só: no celular,
+    // no fim da página; no computador, logo abaixo do perfil (assim a página
+    // inteira pode ficar centralizada na altura da tela).
     var tema = dados.tema && typeof dados.tema === "object" ? dados.tema : {};
     if (tema.marca !== false) {
-      var marca = el("a", "rodape", "Feito pela OVERSO");
-      marca.href = "https://overso.co/?utm_source=links&utm_medium=rodape";
-      marca.rel = "noopener";
-      marca.addEventListener("click", function (e) {
-        if (previa) e.preventDefault();
+      [fim, perfil].forEach(function (destino) {
+        var marca = el("a", destino === perfil ? "rodape rodape-lado" : "rodape", "Feito pela OVERSO");
+        marca.href = "https://overso.co/?utm_source=links&utm_medium=rodape";
+        marca.rel = "noopener";
+        marca.addEventListener("click", function (e) {
+          if (previa) e.preventDefault();
+        });
+        destino.appendChild(marca);
       });
-      coluna.appendChild(marca);
     }
+    if (fim.children.length) coluna.appendChild(fim);
 
     raiz.appendChild(coluna);
+    aplicarLayout();
+    postarAltura();
 
     if (!previa) {
       document.title = dados.titulo || "Links";
@@ -519,13 +937,24 @@
 
   /* ── Partida ────────────────────────────────────────────────────── */
 
+  ouvirTela();
+
   if (previa) {
+    if (editar) {
+      document.documentElement.classList.add("modo-edicao");
+      var ferramentas = document.createElement("script");
+      ferramentas.src = "./editar.js";
+      document.head.appendChild(ferramentas);
+    }
     // O editor do portal é a única origem aceita: mesma origem desta página.
     window.addEventListener("message", function (e) {
       if (e.origin !== location.origin) return;
       var msg = e.data;
-      if (msg && msg.tipo === "overso-links" && msg.dados && typeof msg.dados === "object") {
+      if (!msg) return;
+      if (msg.tipo === "overso-links" && msg.dados && typeof msg.dados === "object") {
         renderizar(msg.dados);
+      } else if (msg.tipo === "overso-links-selecao" && window.__ovlEditor) {
+        window.__ovlEditor.selecionar(msg.id || null);
       }
     });
     if (window.parent !== window) window.parent.postMessage({ tipo: "overso-links-pronta" }, location.origin);
