@@ -21,7 +21,7 @@ import { iniciais } from "@/lib/usuario";
  */
 export const Route = createFileRoute("/_authed/clientes")({ component: Clientes });
 
-const MODULOS: Modulo[] = ["crm", "conteudo", "eventos"];
+const MODULOS: Modulo[] = ["crm", "conteudo", "eventos", "links"];
 
 type Filtro = "todos" | Modulo;
 const FILTROS: { id: Filtro; rotulo: string }[] = [
@@ -51,6 +51,7 @@ function Clientes() {
       usa_crm: p?.usa_crm ?? c.usa_crm,
       usa_conteudo: p?.usa_conteudo ?? c.usa_conteudo,
       usa_eventos: p?.usa_eventos ?? c.usa_eventos,
+      usa_links: p?.usa_links ?? c.usa_links,
     };
   });
   const { data: resumos = {} } = useQuery(resumoDosClientesQuery(clientes));

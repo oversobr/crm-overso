@@ -27,6 +27,8 @@ import { Route as AuthedRelatoriosRouteImport } from './routes/_authed/relatorio
 import { Route as AuthedClientesClienteIdRouteImport } from './routes/_authed/clientes_.$clienteId'
 import { Route as AuthedEventosIndexRouteImport } from './routes/_authed/eventos/index'
 import { Route as AuthedEventosEventoIdRouteImport } from './routes/_authed/eventos/$eventoId'
+import { Route as AuthedLinksIndexRouteImport } from './routes/_authed/links/index'
+import { Route as AuthedLinksPaginaIdRouteImport } from './routes/_authed/links/$paginaId'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -117,6 +119,16 @@ const AuthedEventosEventoIdRoute = AuthedEventosEventoIdRouteImport.update({
   path: '/eventos/$eventoId',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedLinksIndexRoute = AuthedLinksIndexRouteImport.update({
+  id: '/links/',
+  path: '/links/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedLinksPaginaIdRoute = AuthedLinksPaginaIdRouteImport.update({
+  id: '/links/$paginaId',
+  path: '/links/$paginaId',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
@@ -135,7 +147,9 @@ export interface FileRoutesByFullPath {
   '/relatorios': typeof AuthedRelatoriosRoute
   '/clientes/$clienteId': typeof AuthedClientesClienteIdRoute
   '/eventos/$eventoId': typeof AuthedEventosEventoIdRoute
+  '/links/$paginaId': typeof AuthedLinksPaginaIdRoute
   '/eventos/': typeof AuthedEventosIndexRoute
+  '/links/': typeof AuthedLinksIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -154,7 +168,9 @@ export interface FileRoutesByTo {
   '/': typeof AuthedIndexRoute
   '/clientes/$clienteId': typeof AuthedClientesClienteIdRoute
   '/eventos/$eventoId': typeof AuthedEventosEventoIdRoute
+  '/links/$paginaId': typeof AuthedLinksPaginaIdRoute
   '/eventos': typeof AuthedEventosIndexRoute
+  '/links': typeof AuthedLinksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -175,7 +191,9 @@ export interface FileRoutesById {
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/clientes_/$clienteId': typeof AuthedClientesClienteIdRoute
   '/_authed/eventos/$eventoId': typeof AuthedEventosEventoIdRoute
+  '/_authed/links/$paginaId': typeof AuthedLinksPaginaIdRoute
   '/_authed/eventos/': typeof AuthedEventosIndexRoute
+  '/_authed/links/': typeof AuthedLinksIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -196,7 +214,9 @@ export interface FileRouteTypes {
     | '/relatorios'
     | '/clientes/$clienteId'
     | '/eventos/$eventoId'
+    | '/links/$paginaId'
     | '/eventos/'
+    | '/links/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -215,7 +235,9 @@ export interface FileRouteTypes {
     | '/'
     | '/clientes/$clienteId'
     | '/eventos/$eventoId'
+    | '/links/$paginaId'
     | '/eventos'
+    | '/links'
   id:
     | '__root__'
     | '/_authed'
@@ -235,7 +257,9 @@ export interface FileRouteTypes {
     | '/_authed/'
     | '/_authed/clientes_/$clienteId'
     | '/_authed/eventos/$eventoId'
+    | '/_authed/links/$paginaId'
     | '/_authed/eventos/'
+    | '/_authed/links/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -371,6 +395,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedEventosEventoIdRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/links/': {
+      id: '/_authed/links/'
+      path: '/links'
+      fullPath: '/links/'
+      preLoaderRoute: typeof AuthedLinksIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/links/$paginaId': {
+      id: '/_authed/links/$paginaId'
+      path: '/links/$paginaId'
+      fullPath: '/links/$paginaId'
+      preLoaderRoute: typeof AuthedLinksPaginaIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
@@ -390,7 +428,9 @@ interface AuthedRouteChildren {
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedClientesClienteIdRoute: typeof AuthedClientesClienteIdRoute
   AuthedEventosEventoIdRoute: typeof AuthedEventosEventoIdRoute
+  AuthedLinksPaginaIdRoute: typeof AuthedLinksPaginaIdRoute
   AuthedEventosIndexRoute: typeof AuthedEventosIndexRoute
+  AuthedLinksIndexRoute: typeof AuthedLinksIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -409,7 +449,9 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedClientesClienteIdRoute: AuthedClientesClienteIdRoute,
   AuthedEventosEventoIdRoute: AuthedEventosEventoIdRoute,
+  AuthedLinksPaginaIdRoute: AuthedLinksPaginaIdRoute,
   AuthedEventosIndexRoute: AuthedEventosIndexRoute,
+  AuthedLinksIndexRoute: AuthedLinksIndexRoute,
 }
 
 const AuthedRouteWithChildren =

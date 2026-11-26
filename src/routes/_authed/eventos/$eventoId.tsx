@@ -125,7 +125,7 @@ function EventoTela() {
         )}
       </div>
 
-      <div role="tablist" className="mb-5 flex gap-1 overflow-x-auto border-b border-line/60">
+      <div role="tablist" className="sem-barra mb-5 flex gap-1 overflow-x-auto border-b border-line/60">
         {ABAS.map((a) => (
           <button
             key={a.id}

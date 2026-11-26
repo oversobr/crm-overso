@@ -51,6 +51,7 @@ const MODULOS: { id: Modulo; dica: string }[] = [
   { id: "crm", dica: "Leads, funil e exportação" },
   { id: "conteudo", dica: "Calendário, aprovação e comentários" },
   { id: "eventos", dica: "Demandas, materiais e divulgação" },
+  { id: "links", dica: "Página de links da bio, com cliques" },
 ];
 
 const CARTAO = "flex flex-col rounded-[20px] border border-borda bg-superficie p-[22px]";
@@ -247,7 +248,7 @@ function FichaDoCliente() {
             type="button"
             onClick={() => {
               trocarCliente(clienteId);
-              void router.navigate({ to: mods.crm ? "/" : mods.conteudo ? "/postagens" : "/eventos" });
+              void router.navigate({ to: mods.crm ? "/" : mods.conteudo ? "/postagens" : mods.eventos ? "/eventos" : "/links" });
             }}
             className="btn bg-superficie px-[18px] font-bold text-marinho hover:bg-azul-claro focus-visible:outline-white"
           >

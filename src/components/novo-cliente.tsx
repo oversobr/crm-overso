@@ -29,6 +29,7 @@ const MODULOS: { id: Modulo; descricao: string }[] = [
   { id: "crm", descricao: "Captura de leads da landing page, funil de conversão, leads parciais e exportação para Excel." },
   { id: "conteudo", descricao: "Calendário de posts, stories, reels e vídeos, com status, artes, aprovação e comentários do cliente." },
   { id: "eventos", descricao: "Eventos do cliente, cada um com quadro de demandas, materiais e posts de divulgação." },
+  { id: "links", descricao: "Página de links para a bio do Instagram, sem anúncios, com visitas e cliques de cada link." },
 ];
 
 type LinkEmEdicao = LinkCliente & { id: number };
@@ -50,7 +51,7 @@ export function NovoCliente({ onFechar }: { onFechar: () => void }) {
   ]);
   const proximoId = useRef(3);
   const [observacoes, setObservacoes] = useState("");
-  const [escolha, setEscolha] = useState<Record<Modulo, boolean>>({ crm: true, conteudo: true, eventos: false });
+  const [escolha, setEscolha] = useState<Record<Modulo, boolean>>({ crm: true, conteudo: true, eventos: false, links: false });
   const [criado, setCriado] = useState<(ClienteCriado & { modulos: Record<Modulo, boolean> }) | null>(null);
   // Banco sem o 20_modulos_cliente.sql: o cliente nasce com tudo ligado.
   const [semModulos, setSemModulos] = useState(false);
@@ -102,13 +103,13 @@ export function NovoCliente({ onFechar }: { onFechar: () => void }) {
   const criar = useMutation({
     mutationFn: async () => {
       try {
-        const novo = await criarCliente(nome.trim(), escolha.crm, escolha.conteudo, escolha.eventos);
+        const novo = await criarCliente(nome.trim(), escolha.crm, escolha.conteudo, escolha.eventos, escolha.links);
         await concluir(novo, escolha);
       } catch (e) {
         const cliente = (e as { cliente?: ClienteCriado }).cliente;
         if ((e as Error).message !== "MODULOS_INDISPONIVEIS" || !cliente) throw e;
         setSemModulos(true);
-        await concluir(cliente, { crm: true, conteudo: true, eventos: false });
+        await concluir(cliente, { crm: true, conteudo: true, eventos: false, links: false });
       }
     },
     onError: (e) => toast((e as Error).message, "error"),
@@ -175,7 +176,9 @@ export function NovoCliente({ onFechar }: { onFechar: () => void }) {
           if (!criado) return;
           onFechar();
           trocarCliente(criado.id);
-          void router.navigate({ to: criado.modulos.crm ? "/" : criado.modulos.conteudo ? "/postagens" : "/eventos" });
+          void router.navigate({
+            to: criado.modulos.crm ? "/" : criado.modulos.conteudo ? "/postagens" : criado.modulos.eventos ? "/eventos" : "/links",
+          });
         }}
         className="btn btn-primario px-[22px] font-bold"
       >
@@ -359,7 +362,7 @@ export function NovoCliente({ onFechar }: { onFechar: () => void }) {
           <p className="m-0 text-[15px] leading-normal">
             O que <strong className="font-extrabold">{nomeLimpo}</strong> vai usar? Dá para mudar depois.
           </p>
-          <div role="group" aria-label="Módulos" className="grid gap-3.5 md:grid-cols-3">
+          <div role="group" aria-label="Módulos" className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-4">
             {MODULOS.map((m) => {
               const ligado = escolha[m.id];
               return (
@@ -496,6 +499,12 @@ function IconeModulo({ modulo, cheio }: { modulo: Modulo; cheio: boolean }) {
         <>
           <path d="M4 4h12l-2 4 2 4H4z" fill={fill} />
           <path d="M4 21V4" />
+        </>
+      )}
+      {modulo === "links" && (
+        <>
+          <path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7" strokeWidth={cheio ? 2.4 : 1.8} />
+          <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.7-1.7" strokeWidth={cheio ? 2.4 : 1.8} />
         </>
       )}
     </svg>

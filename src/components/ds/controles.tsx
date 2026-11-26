@@ -21,7 +21,10 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" aria-label={rotulo} className={`flex gap-6 overflow-x-auto border-b border-borda ${className}`}>
+    // sem-barra: o traço da aba ativa desce 1px (margin-bottom: -1px no .aba)
+    // e o navegador mostrava uma barra de rolagem vertical sem nada para rolar.
+    // No celular as abas continuam deslizando para o lado.
+    <div role="tablist" aria-label={rotulo} className={`sem-barra flex gap-6 overflow-x-auto border-b border-borda ${className}`}>
       {abas.map((a) => (
         <button
           key={a.id}

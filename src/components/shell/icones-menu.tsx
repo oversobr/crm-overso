@@ -101,6 +101,14 @@ export const IconeRelatorios: IconeMenu = ({ ativo, tamanho }) => (
   </Base>
 );
 
+/** Links: dois elos de corrente. */
+export const IconeLinks: IconeMenu = ({ ativo, tamanho }) => (
+  <Base ativo={ativo} tamanho={tamanho}>
+    <path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7" strokeWidth={ativo ? 2.4 : 1.8} />
+    <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.7-1.7" strokeWidth={ativo ? 2.4 : 1.8} />
+  </Base>
+);
+
 export const IconeClientes: IconeMenu = ({ ativo, tamanho }) => (
   <Base ativo={ativo} tamanho={tamanho}>
     <g fill={ativo ? "currentColor" : "none"}>

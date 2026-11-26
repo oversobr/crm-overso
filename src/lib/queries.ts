@@ -33,8 +33,9 @@ export const projectsQuery = () =>
       // Do mais novo pro mais antigo: se o banco ainda não tem uma coluna
       // (migration não rodada), tenta sem ela. Sem este recuo o seletor de
       // clientes quebraria inteiro — assim ele segue funcionando.
-      //   24_eventos → usa_eventos · 20_modulos_cliente → usa_crm/usa_conteudo
+      //   38_links → usa_links · 24_eventos → usa_eventos · 20_modulos_cliente → usa_crm/usa_conteudo
       const tentativas = [
+        "id, nome, slug, usa_crm, usa_conteudo, usa_eventos, usa_links",
         "id, nome, slug, usa_crm, usa_conteudo, usa_eventos",
         "id, nome, slug, usa_crm, usa_conteudo",
         "id, nome, slug",
@@ -689,8 +690,19 @@ export async function criarCliente(
   crm: boolean,
   conteudo: boolean,
   eventos: boolean,
+  links = false,
 ): Promise<NovoCliente> {
   const sb = getSupabaseBrowserClient();
+  // Banco com o 38: a função conhece p_links. Só manda quando liga, para o
+  // banco que ainda não rodou o 38 seguir cadastrando sem ele.
+  if (links) {
+    const comLinks = await sb.rpc("criar_projeto", {
+      p_nome: nome, p_crm: crm, p_conteudo: conteudo, p_eventos: eventos, p_links: true,
+    });
+    if (!comLinks.error) return comLinks.data as NovoCliente;
+    if (!funcaoAusente(comLinks.error)) throw new Error(comLinks.error.message);
+    throw new Error("O módulo Links ainda não foi ativado no banco: rode o supabase/38_links.sql.");
+  }
   // Banco com o 24: a função conhece p_eventos.
   const novo = await sb.rpc("criar_projeto", { p_nome: nome, p_crm: crm, p_conteudo: conteudo, p_eventos: eventos });
   if (!novo.error) return novo.data as NovoCliente;
@@ -707,7 +719,7 @@ export async function criarCliente(
   throw Object.assign(new Error("MODULOS_INDISPONIVEIS"), { cliente: antigo.data as NovoCliente });
 }
 
-export type ModulosSalvos = { id: string; usa_crm: boolean; usa_conteudo: boolean; usa_eventos?: boolean };
+export type ModulosSalvos = { id: string; usa_crm: boolean; usa_conteudo: boolean; usa_eventos?: boolean; usa_links?: boolean };
 
 /**
  * Liga/desliga módulos e devolve o que o banco REALMENTE gravou. Pedir só o
@@ -718,7 +730,7 @@ export type ModulosSalvos = { id: string; usa_crm: boolean; usa_conteudo: boolea
  */
 export async function atualizarModulos(
   id: string,
-  m: { usa_crm?: boolean; usa_conteudo?: boolean; usa_eventos?: boolean },
+  m: { usa_crm?: boolean; usa_conteudo?: boolean; usa_eventos?: boolean; usa_links?: boolean },
 ): Promise<ModulosSalvos> {
   // Caminho principal: a função do 21_definir_modulos.sql, que grava como
   // dona da tabela depois de checar quem chamou. O UPDATE direto (abaixo)
@@ -731,9 +743,15 @@ export async function atualizarModulos(
     // Só manda p_eventos quando mexe em eventos: a função antiga (21, sem
     // esse parâmetro) continua atendendo CRM e Conteúdo.
     ...(m.usa_eventos !== undefined ? { p_eventos: m.usa_eventos } : {}),
+    // Idem p_links (38_links.sql).
+    ...(m.usa_links !== undefined ? { p_links: m.usa_links } : {}),
   });
   let data = rpc.data as ModulosSalvos[] | null;
   let error = rpc.error;
+  if (error && funcaoAusente(error) && m.usa_links !== undefined) {
+    console.error("definir_modulos falhou:", error);
+    throw new Error("Não consegui ligar Links: rode o supabase/38_links.sql no banco e tente de novo.");
+  }
   if (error && funcaoAusente(error) && m.usa_eventos !== undefined) {
     // Mostra o que o banco disse: o aviso genérico escondia a causa real.
     console.error("definir_modulos falhou:", error);
@@ -758,7 +776,8 @@ export async function atualizarModulos(
   if (
     (m.usa_crm !== undefined && salvo.usa_crm !== m.usa_crm) ||
     (m.usa_conteudo !== undefined && salvo.usa_conteudo !== m.usa_conteudo) ||
-    (m.usa_eventos !== undefined && salvo.usa_eventos !== m.usa_eventos)
+    (m.usa_eventos !== undefined && salvo.usa_eventos !== m.usa_eventos) ||
+    (m.usa_links !== undefined && salvo.usa_links !== m.usa_links)
   ) {
     throw new Error("O banco não gravou a mudança do módulo. Rode o supabase/21_definir_modulos.sql e tente de novo.");
   }
@@ -1661,7 +1680,7 @@ export const membrosDoClienteQuery = (projectId: string | undefined, podeGerenci
 /* ── Remover cliente ────────────────────────────────────────────────── */
 
 /** Os buckets em que a primeira pasta do caminho é o id do cliente. */
-const BUCKETS_DO_CLIENTE = [BUCKET_MIDIAS, BUCKET_EVENTOS, "logos-cliente"];
+const BUCKETS_DO_CLIENTE = [BUCKET_MIDIAS, BUCKET_EVENTOS, "logos-cliente", "links"];
 
 /**
  * Todos os arquivos debaixo de uma pasta, descendo nas subpastas (os

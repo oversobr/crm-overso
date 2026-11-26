@@ -37,6 +37,8 @@ export type Project = {
   usa_conteudo?: boolean | undefined;
   /** 24_eventos.sql. Diferente dos outros, nasce DESLIGADO. */
   usa_eventos?: boolean | undefined;
+  /** 38_links.sql. Página de links do cliente; também nasce DESLIGADO. */
+  usa_links?: boolean | undefined;
 };
 
 /** Um lugar do cliente: site, drive, pasta de artes, perfil numa rede… */
@@ -75,9 +77,9 @@ export type PerfilClienteEntrada = Pick<
   "contato_nome" | "contato_email" | "contato_telefone" | "observacoes" | "links"
 > & { segmento?: string | null };
 
-export type Modulo = "crm" | "conteudo" | "eventos";
+export type Modulo = "crm" | "conteudo" | "eventos" | "links";
 
-export const MODULO_LABEL: Record<Modulo, string> = { crm: "CRM", conteudo: "Conteúdo", eventos: "Eventos" };
+export const MODULO_LABEL: Record<Modulo, string> = { crm: "CRM", conteudo: "Conteúdo", eventos: "Eventos", links: "Links" };
 
 /**
  * Quais módulos o cliente usa. Só `false` desliga: sem a coluna (banco antes
@@ -86,7 +88,12 @@ export const MODULO_LABEL: Record<Modulo, string> = { crm: "CRM", conteudo: "Con
 export function modulosDe(p: Project | undefined): Record<Modulo, boolean> {
   // Eventos é o contrário: só liga com true explícito (nasce desligado, e
   // sem a coluna — banco antes do 24 — não há tabela pra mostrar).
-  return { crm: p?.usa_crm !== false, conteudo: p?.usa_conteudo !== false, eventos: p?.usa_eventos === true };
+  return {
+    crm: p?.usa_crm !== false,
+    conteudo: p?.usa_conteudo !== false,
+    eventos: p?.usa_eventos === true,
+    links: p?.usa_links === true,
+  };
 }
 
 /**

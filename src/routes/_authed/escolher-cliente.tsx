@@ -24,7 +24,7 @@ import { iniciais, useUsuario } from "@/lib/usuario";
  */
 export const Route = createFileRoute("/_authed/escolher-cliente")({ component: EscolherCliente });
 
-const MODULOS: Modulo[] = ["crm", "conteudo", "eventos"];
+const MODULOS: Modulo[] = ["crm", "conteudo", "eventos", "links"];
 
 /** Cores dos selos de alerta: lead em azul, post em roxo, aviso em laranja. */
 const COR_ALERTA = {

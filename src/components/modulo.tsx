@@ -24,6 +24,7 @@ export function useAplicarModulos() {
               usa_crm: salvo.usa_crm,
               usa_conteudo: salvo.usa_conteudo,
               ...(salvo.usa_eventos !== undefined ? { usa_eventos: salvo.usa_eventos } : {}),
+              ...(salvo.usa_links !== undefined ? { usa_links: salvo.usa_links } : {}),
             }
           : p,
       );
@@ -35,12 +36,13 @@ export function useAplicarModulos() {
 }
 
 /** Coluna de cada módulo na tabela projects. */
-export const CAMPO_MODULO = { crm: "usa_crm", conteudo: "usa_conteudo", eventos: "usa_eventos" } as const;
+export const CAMPO_MODULO = { crm: "usa_crm", conteudo: "usa_conteudo", eventos: "usa_eventos", links: "usa_links" } as const;
 
 const O_QUE_FAZ: Record<Modulo, string> = {
   crm: "Leads das landing pages, funil de conversão e fontes de tráfego.",
   conteudo: "Calendário de posts, stories, reels e vídeos, com status e artes.",
   eventos: "Eventos do cliente com demandas em quadro Kanban, materiais e divulgação.",
+  links: "Página de links para a bio do Instagram, sem anúncios, com a contagem de visitas e cliques em cada link.",
 };
 
 /**

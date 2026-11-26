@@ -38,6 +38,7 @@ no SQL Editor, na ordem:
 | `supabase/25_pode_conectar.sql` | garante a função pode_conectar() (vinha do 16) usada por Clientes e módulos |
 | `supabase/26_tarefas.sql` | tarefas avulsas do Calendário |
 | `supabase/27_avatares.sql` | fotos de perfil (bucket público `avatares`) |
+| `supabase/38_links.sql` | módulo Links: páginas de links da bio (`links.overso.co/<slug>`), botões, contagem de visitas e cliques, bucket público `links` |
 
 **2. Painel**
 
@@ -76,6 +77,26 @@ Duas *variables* opcionais ajustam o envio sem mexer no workflow: `FTP_DIR`
 O [`deploy/.htaccess`](deploy/.htaccess) sobe junto e é o que faz `/leads` e
 companhia sobreviverem ao F5 — sem ele o Apache devolve 404 nas rotas internas.
 
+### Páginas de links (links.overso.co)
+
+As páginas públicas do módulo Links são HTML/CSS/JS puros, em
+[`public/pagina-links/`](public/pagina-links/), sem build. O mesmo arquivo serve
+dois papéis:
+
+- **página pública** em `links.overso.co/<slug>`: busca a página no Supabase
+  (`links_abrir()`, que já conta a visita) e conta cada clique (`links_clique()`);
+- **prévia do editor**, num iframe do portal (`/pagina-links/index.html?previa=1`):
+  os dados chegam por `postMessage` e nada é contado.
+
+Publicar o subdomínio é outro workflow, também manual:
+[`.github/workflows/deploy-links.yml`](.github/workflows/deploy-links.yml). Ele
+monta `index.html`, `pagina.css`, `pagina.js`, o `.htaccess` de
+[`deploy/links.htaccess`](deploy/links.htaccess) e um `config.js` com a URL e a
+chave **anon** do Supabase. Antes da primeira vez: criar o subdomínio
+`links.overso.co` (com SSL) na hospedagem e a *variable* `FTP_DIR_LINKS` com a
+pasta dele no FTP. Mudar links, cores ou fotos **não** pede deploy: o conteúdo
+vem do banco na hora.
+
 ## O que o painel entrega
 
 - **Dashboard** — meta da campanha, total, hoje, 7 dias, fonte principal, gráfico e leads recentes
@@ -85,6 +106,7 @@ companhia sobreviverem ao F5 — sem ele o Apache devolve 404 nas rotas internas
 - **Eventos** — cada evento do cliente com visão geral, quadro Kanban de demandas, materiais (upload e links por categoria) e os posts de divulgação ligados a ele
 - **Calendário** — visão geral do cliente: eventos, posts programados e tarefas avulsas no mesmo lugar, por mês, semana ou dia
 - **Programação de Postagem** — posts, carrosséis, stories, reels, vídeos do YouTube e afins de cada cliente, por mês ou em lista; formato, redes, horário, status (ideia → publicado), legenda, link e imagens (carrossel); arrastar para remarcar
+- **Links** — página de links da bio do cliente, sem anúncios: botões (com ícone, destaque, agendamento), títulos de seção, botão de WhatsApp com mensagem pronta, vídeo do YouTube, redes sociais, 9 temas prontos e personalização de cores, fundo, botões e fonte; prévia ao vivo; métricas de visitas, visitantes únicos, cliques por link, taxa de clique, origem e aparelho; QR Code para impressos
 
 ## Duas decisões que explicam o resto
 

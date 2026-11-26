@@ -72,6 +72,13 @@
     Header always unset X-Frame-Options
     Header always unset Content-Security-Policy
   </FilesMatch>
+
+  # Prévia do módulo Links: o editor mostra a página pública num iframe do
+  # próprio portal. Só o portal pode emoldurá-la (SAMEORIGIN / 'self').
+  <If "%{REQUEST_URI} =~ m#^/pagina-links/#">
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
+  </If>
 </IfModule>
 
 # ── Compressão ─────────────────────────────────────────────────────

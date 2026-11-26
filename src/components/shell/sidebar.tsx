@@ -22,6 +22,7 @@ import {
   IconeConteudo,
   IconeDashboard,
   IconeEventos,
+  IconeLinks,
   IconeFunil,
   IconeLeads,
   IconePerfil,
@@ -47,6 +48,7 @@ const MODULOS: Item[] = [
   { to: "/funil", rotulo: "Funil", Icone: IconeFunil, modulo: "crm" },
   { to: "/postagens", rotulo: "Programação de post", Icone: IconeConteudo, modulo: "conteudo" },
   { to: "/eventos", rotulo: "Eventos", Icone: IconeEventos, modulo: "eventos" },
+  { to: "/links", rotulo: "Links", Icone: IconeLinks, modulo: "links" },
 ];
 
 /** Só a equipe OVERSO (super-admin) vê este grupo. */
@@ -65,6 +67,7 @@ const O_QUE_FAZ: Record<Modulo, string> = {
   crm: "Leads das landing pages, funil do formulário e a origem de cada contato num lugar só.",
   conteudo: "Calendário de posts com status, artes e aprovação do cliente num lugar só.",
   eventos: "Demandas, materiais e posts de divulgação de cada evento num quadro só.",
+  links: "Página de links para a bio, sem anúncios, com os cliques de cada link contados.",
 };
 
 type Dica = { rotulo: string; extra?: string | undefined; top: number; left: number };
@@ -93,7 +96,7 @@ export function Sidebar({
   // Dica do menu recolhido. Vai para o <body> porque o menu rola e a cortaria.
   const [dica, setDica] = useState<Dica | null>(null);
 
-  const bloqueado = (["crm", "conteudo", "eventos"] as Modulo[]).find((m) => !mods[m]);
+  const bloqueado = (["crm", "conteudo", "eventos", "links"] as Modulo[]).find((m) => !mods[m]);
 
   function item(i: Item) {
     const trancado = i.modulo ? !mods[i.modulo] : false;

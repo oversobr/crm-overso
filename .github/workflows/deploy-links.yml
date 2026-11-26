@@ -1,0 +1,63 @@
+# Deploy das páginas de links em links.overso.co (HostGator, via FTP).
+#
+# Não tem build: sobem os arquivos de public/pagina-links (HTML, CSS e JS
+# puros), o .htaccess de deploy/links.htaccess e um config.js gerado aqui
+# com o endereço e a chave PÚBLICA (anon) do Supabase.
+#
+# As páginas dos clientes NÃO dependem deste deploy para mudar: o conteúdo
+# vem do banco na hora. Só é preciso rodar de novo quando o pagina.js, o
+# pagina.css ou o .htaccess mudarem.
+#
+# Antes da primeira vez:
+#   1. Crie o subdomínio links.overso.co na hospedagem (cPanel → Domínios)
+#      e ligue o SSL dele (AutoSSL / Let's Encrypt).
+#   2. Em Settings → Secrets and variables → Actions → Variables, crie
+#      FTP_DIR_LINKS com a pasta do subdomínio no FTP (ex.: "./links.overso.co/").
+#      Sem ela o workflow para, de propósito: subir na pasta errada
+#      sobrescreveria o portal.
+name: Deploy Links
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-links
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a pasta de destino
+        env:
+          FTP_DIR_LINKS: ${{ vars.FTP_DIR_LINKS }}
+        run: |
+          if [ -z "$FTP_DIR_LINKS" ]; then
+            echo "::error::Crie a variable FTP_DIR_LINKS (pasta de links.overso.co no FTP) antes de publicar."
+            exit 1
+          fi
+
+      - name: Montar os arquivos
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p saida
+          cp public/pagina-links/index.html public/pagina-links/pagina.css public/pagina-links/pagina.js saida/
+          cp deploy/links.htaccess saida/.htaccess
+          # JSON.stringify via node: aspas ou barras no valor não quebram o JS.
+          node -e 'const c={url:process.env.SUPABASE_URL,chave:process.env.SUPABASE_ANON_KEY}; if(!c.url||!c.chave){console.error("faltam os secrets VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY");process.exit(1)} require("fs").writeFileSync("saida/config.js","window.LINKS_CONFIG = "+JSON.stringify(c)+";\n")'
+          ls -la saida
+
+      - name: Enviar por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./saida/
+          server-dir: ${{ vars.FTP_DIR_LINKS }}
+          state-name: .ftp-deploy-links.json

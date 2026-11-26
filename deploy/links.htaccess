@@ -1,0 +1,65 @@
+# ═══════════════════════════════════════════════════════════════════
+# LINKS OVERSO — configuração do Apache na raiz de links.overso.co
+#
+# Um só index.html atende todas as páginas: links.overso.co/clinica-a e
+# links.overso.co/loja-b entregam o mesmo arquivo, e o pagina.js lê o
+# endereço e busca a página certa no Supabase.
+#
+# Este arquivo é copiado como .htaccess pelo workflow deploy-links.yml.
+# ═══════════════════════════════════════════════════════════════════
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # links.overso.co/clinica-a/ → links.overso.co/clinica-a (um endereço só por página).
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Arquivo que existe (pagina.js, pagina.css, config.js…) é servido direto.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # Qualquer outro endereço de um nível é uma página de links.
+  RewriteRule ^[a-z0-9-]+$ index.html [NC,L]
+</IfModule>
+
+# Raiz sem página: manda para o site da OVERSO.
+<IfModule mod_alias.c>
+  RedirectMatch 302 ^/$ https://overso.co/
+</IfModule>
+
+ErrorDocument 404 /index.html
+
+# ── Cache ──────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+  # Nada aqui tem hash no nome: o navegador sempre confere se mudou (ETag),
+  # senão uma correção no pagina.js levaria dias para chegar a todos.
+  <FilesMatch "\.(html|js|css)$">
+    <IfModule mod_expires.c>
+      ExpiresActive Off
+    </IfModule>
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# ── Segurança ──────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+  # A página só carrega o que é dela, do Supabase, das fontes do Google e
+  # o vídeo do YouTube (quando o visitante toca no play). Qualquer script
+  # injetado de outro lugar é recusado pelo navegador.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+# ── Compressão ─────────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+</IfModule>
+
+DirectoryIndex index.html
+Options -Indexes
